@@ -22,7 +22,8 @@ Run through these steps in order every time you deploy **Shram Jagaran CMS** to 
 ## 2. Database — Neon
 
 - [ ] Verify migrations ran: check `organisation_settings` table has seed data
-- [ ] Verify admin user: `admin@shramjagaran.np` / `Admin@123` exists
+- [ ] Verify the initial administrator account was provisioned using a unique secret stored in the hosting provider's environment settings; never use or document a shared default password.
+- [ ] Force a password reset for any pre-existing bootstrap administrator and confirm the bootstrap credential is disabled or rotated before public launch.
 - [ ] Run a sanity query: `SELECT count(*) FROM members;`
 - [ ] (Optional) Run `bash scripts/backup.sh` for a pre-deploy snapshot
 

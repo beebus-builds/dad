@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CreditCard, Loader2, Plus, ReceiptText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PermissionGate } from "@/components/auth/permission-gate";
+import { PERMISSIONS } from "@/lib/rbac";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -74,9 +76,11 @@ export function MembershipPayments({ memberId }: { memberId: string }) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="flex items-center gap-2"><CreditCard className="h-5 w-5" /> Membership dues & payment history</CardTitle>
-        <Button size="sm" onClick={() => setOpen((value) => !value)}>
-          <Plus className="mr-1 h-4 w-4" /> {open ? "Close" : "Record payment"}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.MEMBERS_WRITE} fallback={null}>
+          <Button size="sm" onClick={() => setOpen((value) => !value)}>
+            <Plus className="mr-1 h-4 w-4" /> {open ? "Close" : "Record payment"}
+          </Button>
+        </PermissionGate>
       </CardHeader>
       <CardContent className="space-y-4">
         {open && (

@@ -1362,7 +1362,7 @@
   "reports": {
     "title": "रिपोर्टहरू",
     "subtitle": "महासंघव्यापी विश्लेषण र प्रवृत्तिहरू।",
-    "exportPdf": "PDF निर्यात",
+    "exportCsv": "CSV निर्यात",
     "members": "सदस्यहरू",
     "complaints": "उजुरीहरू",
     "donations": "चन्दा",

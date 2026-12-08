@@ -244,8 +244,9 @@ func workplaceScopeValid(c *gin.Context) bool {
 	role := c.GetString(middleware.CtxRole)
 	switch role {
 	case "BRANCH_ADMIN":
-		id, ok := c.Get(middleware.CtxScopeBranchID)
-		return ok && id != nil && id.(string) != ""
+		value, ok := c.Get(middleware.CtxScopeBranchID)
+		id, isString := value.(string)
+		return ok && isString && id != ""
 	case "PROVINCE_ADMIN", "DISTRICT_ADMIN":
 		value, ok := c.Get(middleware.CtxScopeBranchIDs)
 		if !ok { return false }

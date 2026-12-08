@@ -453,7 +453,9 @@
         "actions": "कार्यहरू"
       },
       "view": "हेर्नुहोस्",
-      "confirmDelete": "यो सदस्य मेटाउने हो?"
+      "confirmDelete": "यो सदस्य मेटाउने हो?",
+      "filterByEmployer": "रोजगारदाताद्वारा फिल्टर गर्नुहोस्",
+      "filterByOccupation": "पेशाद्वारा फिल्टर गर्नुहोस्"
     },
     "detail": {
       "title": "सदस्य प्रोफाइल",

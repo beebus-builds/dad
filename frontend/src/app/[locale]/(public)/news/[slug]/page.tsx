@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState, useEffect } from "react";
+import { use } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n-navigation";
 import Image from "next/image";
@@ -11,24 +12,18 @@ import { Button } from "@/components/ui/button";
 import { DetailSkeleton } from "@/components/page-skeleton";
 import { publicService } from "@/services/public-service";
 import { useLocaleFormat } from "@/lib/use-locale-format";
-import type { News } from "@/types";
 
 export default function PublicNewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const t = useTranslations("news");
   const tCommon = useTranslations("common");
   const { date } = useLocaleFormat();
   const { slug } = use(params);
-  const [article, setArticle] = useState<News | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    publicService
-      .newsDetail(slug)
-      .then(setArticle)
-      .catch(() => setArticle(null))
-      .finally(() => setLoading(false));
-  }, [slug]);
+  const { data: article, isLoading: loading } = useQuery({
+    queryKey: ["public-news", slug],
+    queryFn: () => publicService.newsDetail(slug),
+    enabled: Boolean(slug),
+    retry: false,
+  });
 
   if (loading) return <DetailSkeleton />;
 

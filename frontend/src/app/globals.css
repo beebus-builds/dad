@@ -315,3 +315,47 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@media print {
+  @page {
+    size: 3.375in 2.125in;
+    margin: 0.08in;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .member-id-card,
+  .member-id-card * {
+    visibility: visible !important;
+  }
+
+  .member-id-card {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .member-id-card__actions {
+    display: none !important;
+  }
+
+  .member-id-card > p {
+    display: none !important;
+  }
+
+  .member-id-card > div:not(.member-id-card__actions) {
+    width: 100% !important;
+    max-width: none !important;
+    height: 1.945in !important;
+    min-height: 1.945in !important;
+    aspect-ratio: auto !important;
+    border-radius: 0.12in !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

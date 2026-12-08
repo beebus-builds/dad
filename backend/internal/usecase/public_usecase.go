@@ -132,10 +132,14 @@ func (s *MemberApplicationService) List(ctx context.Context, opts repository.Lis
 
 func (s *MemberApplicationService) Review(ctx context.Context, id, status, branchID string, branchIDs []string) (*entity.MemberApplication, error) {
 	status = strings.ToUpper(strings.TrimSpace(status))
-	if status != "APPROVED" && status != "REJECTED" && status != "PENDING" {
-		return nil, apperror.New(422, "VALIDATION", "status must be APPROVED, REJECTED, or PENDING")
+	if status != "REJECTED" && status != "PENDING" {
+		return nil, apperror.New(422, "VALIDATION", "Use the approval action to create a member; review status must be REJECTED or PENDING")
 	}
 	return s.repo.UpdateStatus(ctx, id, status, branchID, branchIDs)
+}
+
+func (s *MemberApplicationService) Approve(ctx context.Context, id, requestedBranchID, branchID string, branchIDs []string) (*entity.Member, error) {
+	return s.repo.Approve(ctx, id, requestedBranchID, branchID, branchIDs)
 }
 
 func (s *MemberApplicationService) Apply(ctx context.Context, in MemberApplyInput) (*entity.MemberApplication, error) {

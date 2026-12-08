@@ -43,7 +43,7 @@ export default function MemberApplicationsPage() {
         ? memberApplicationsService.approve(variables.id, variables.branchId)
         : memberApplicationsService.review(variables.id, variables.action),
     onSuccess: (result, variables) => {
-      toast.success(variables.action === "APPROVE" ? `सदस्य सिर्जना भयो: ${result.membershipNumber}` : variables.action === "REJECTED" ? "आवेदन अस्वीकृत गरियो" : "आवेदन पुनः खोलियो");
+      toast.success(variables.action === "APPROVE" ? `सदस्य सिर्जना भयो: ${"membershipNumber" in result ? result.membershipNumber : ""}` : variables.action === "REJECTED" ? "आवेदन अस्वीकृत गरियो" : "आवेदन पुनः खोलियो");
       queryClient.invalidateQueries({ queryKey: ["member-applications"] });
       queryClient.invalidateQueries({ queryKey: ["members"] });
       queryClient.invalidateQueries({ queryKey: ["membership-dues"] });
@@ -109,7 +109,7 @@ export default function MemberApplicationsPage() {
                         </div>
                       )}
                       {application.status !== "REJECTED" && <Button size="sm" variant="destructive" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "REJECTED" })}><X className="mr-1 h-4 w-4" />अस्वीकृत</Button>}
-                      {application.status !== "PENDING" && <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "PENDING" })}>पुनः खोल्नुहोस्</Button>}
+                      {application.status === "REJECTED" && <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "PENDING" })}>पुनः खोल्नुहोस्</Button>}
                     </div>
                   </PermissionGate>
                 </CardContent>

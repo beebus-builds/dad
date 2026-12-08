@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,7 +81,7 @@ export default function NewMemberPage() {
 
   const handleNext = async () => {
     const fields = STEP_FIELDS[step];
-    const ok = await trigger(fields as any);
+    const ok = await trigger(fields);
     if (ok) setStep((s) => Math.min(s + 1, STEPS.length - 1));
     return ok;
   };

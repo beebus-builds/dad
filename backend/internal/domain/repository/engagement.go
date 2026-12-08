@@ -27,8 +27,10 @@ type MemberRepository interface {
 type ListMembersOptions struct {
 	Page     int
 	PageSize int
-	Search   string
-	BranchID string
+	Search    string
+	Employer  string
+	Occupation string
+	BranchID  string
 	// BranchIDs restricts results to one of several branches (used for
 	// PROVINCE_ADMIN/DISTRICT_ADMIN scoping); ignored when BranchID is set.
 	BranchIDs []string

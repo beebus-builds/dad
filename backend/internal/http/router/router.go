@@ -115,10 +115,11 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 			POST("/:id/schedule", h.ScheduleCampaign).POST("/:id/send", h.SendCampaign).POST("/:id/cancel", h.CancelCampaign)
 
 		api.Group("/workplaces").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersRead)).
-			GET("", h.ListWorkplaces).GET("/:id", h.GetWorkplace).GET("/:id/members", h.ListWorkplaceMembers)
-		api.Group("/workplaces").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite)).
+			GET("/branches", h.ListWorkplaceBranches).GET("", h.ListWorkplaces).GET("/:id", h.GetWorkplace).
+			GET("/:id/members", h.ListWorkplaceMembers).GET("/:id/candidates", h.ListWorkplaceCandidates)
+		api.Group("/workplaces").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite), middleware.Audit(auditRepo)).
 			POST("", h.CreateWorkplace).PATCH("/:id", h.UpdateWorkplace).DELETE("/:id", h.DeleteWorkplace).
-			POST("/:id/members/:memberId", h.AssignWorkplaceMember)
+			POST("/:id/members/:memberId", h.AssignWorkplaceMember).DELETE("/:id/members/:memberId", h.RemoveWorkplaceMember)
 
 		api.Group("/branches").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermBranchesManage)).
 			GET("", h.BranchesList).GET("/:id", h.GetBranch).

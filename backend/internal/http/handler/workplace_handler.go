@@ -30,6 +30,7 @@ type workplaceRecord struct {
 }
 
 func (h *Handlers) ListWorkplaces(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c,403,"FORBIDDEN","Your account has no assigned branch scope"); return }
 	page, size := listOpts(c)
 	if page < 1 { page = 1 }
 	if size < 1 || size > 100 { size = 20 }
@@ -239,7 +240,24 @@ func (h *Handlers) getWorkplaceBranch(c *gin.Context,id string)(string,error){
 	return branchID,err
 }
 
+func workplaceScopeValid(c *gin.Context) bool {
+	role := c.GetString(middleware.CtxRole)
+	switch role {
+	case "BRANCH_ADMIN":
+		id, ok := c.Get(middleware.CtxScopeBranchID)
+		return ok && id != nil && id.(string) != ""
+	case "PROVINCE_ADMIN", "DISTRICT_ADMIN":
+		value, ok := c.Get(middleware.CtxScopeBranchIDs)
+		if !ok { return false }
+		ids, ok := value.([]string)
+		return ok && len(ids) > 0
+	default:
+		return true
+	}
+}
+
 func workplaceBranchAllowed(c *gin.Context, branchID string) bool {
+	if !workplaceScopeValid(c) { return false }
 	if scoped,ok:=c.Get(middleware.CtxScopeBranchID);ok { if id,ok:=scoped.(string);ok && id!="" { return id==branchID } }
 	if scoped,ok:=c.Get(middleware.CtxScopeBranchIDs);ok { if ids,ok:=scoped.([]string);ok && len(ids)>0 { for _,id:=range ids { if id==branchID{return true} };return false } }
 	return true
@@ -254,6 +272,7 @@ func itoa(n int) string {
 }
 
 func (h *Handlers) ListWorkplaceBranches(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c,403,"FORBIDDEN","Your account has no assigned branch scope"); return }
 	branchID, branchIDs := scopedBranchFilter(c, "")
 	query := `SELECT id,name FROM branches WHERE deleted_at IS NULL AND is_active=TRUE`
 	args := []any{}

@@ -70,11 +70,11 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 		api.GET("/settings", middleware.Auth(jm), h.GetOrganisationSettings)
 		api.PUT("/settings", middleware.Auth(jm), middleware.RequirePerm(rbac.PermSettingsManage), middleware.Audit(auditRepo), h.UpdateOrganisationSettings)
 
-		api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersRead)).
-			GET("", h.ListMembers).GET("/:id", h.GetMember).GET("/:id/timeline", h.GetMemberTimeline).GET("/:id/communication-logs", h.ListCommunicationLogs)
-		api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite)).
-			POST("", h.CreateMember).POST("/import", h.ImportMembers).PATCH("/:id", h.UpdateMember).DELETE("/:id", h.DeleteMember).
-			POST("/:id/communication-logs", h.CreateCommunicationLog)
+		memberRead := api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersRead))
+		memberRead.GET("", h.ListMembers).GET("/:id", h.GetMember).GET("/:id/timeline", h.GetMemberTimeline).GET("/:id/communication-logs", h.ListCommunicationLogs).GET("/:id/payments", h.ListMembershipPayments)
+		memberWrite := api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite), middleware.Audit(auditRepo))
+		memberWrite.POST("", h.CreateMember).POST("/import", h.ImportMembers).PATCH("/:id", h.UpdateMember).DELETE("/:id", h.DeleteMember).
+			POST("/:id/communication-logs", h.CreateCommunicationLog).POST("/:id/payments", h.CreateMembershipPayment)
 
 		api.Group("/complaints").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermComplaintsRead)).
 			GET("", h.ListComplaints).GET("/:id", h.GetComplaint).GET("/stats", h.ComplaintStats).GET("/:id/notes", h.ListComplaintNotes)

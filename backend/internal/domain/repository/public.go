@@ -15,6 +15,7 @@ type MemberApplicationRepository interface {
 	Create(ctx context.Context, a *entity.MemberApplication) error
 	List(ctx context.Context, opts ListMemberApplicationsOptions) ([]entity.MemberApplication, int, error)
 	UpdateStatus(ctx context.Context, id, status, branchID string, branchIDs []string) (*entity.MemberApplication, error)
+	Approve(ctx context.Context, id, requestedBranchID, branchID string, branchIDs []string) (*entity.Member, error)
 }
 
 type ListMemberApplicationsOptions struct {

@@ -72,6 +72,7 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 
 		memberRead := api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersRead))
 		memberRead.GET("", h.ListMembers).GET("/:id", h.GetMember).GET("/:id/timeline", h.GetMemberTimeline).GET("/:id/communication-logs", h.ListCommunicationLogs).GET("/:id/payments", h.ListMembershipPayments)
+		api.GET("/membership-dues/overview", middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersRead), h.MembershipDuesOverview)
 		memberWrite := api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite), middleware.Audit(auditRepo))
 		memberWrite.POST("", h.CreateMember).POST("/import", h.ImportMembers).PATCH("/:id", h.UpdateMember).DELETE("/:id", h.DeleteMember).
 			POST("/:id/communication-logs", h.CreateCommunicationLog).POST("/:id/payments", h.CreateMembershipPayment)

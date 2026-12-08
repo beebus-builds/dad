@@ -119,16 +119,16 @@ func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
 
 	// Serialize concurrent first starts so two instances cannot bootstrap
 	// separate SUPER_ADMIN accounts at the same time.
-	if _, err := tx.Exec(ctx, \`SELECT pg_advisory_xact_lock(741928310)\`); err != nil {
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(741928310)`); err != nil {
 		return fmt.Errorf("lock administrator bootstrap: %w", err)
 	}
 
 	var hasAdmin bool
 	if err := tx.QueryRow(ctx,
-		\`SELECT EXISTS (
+		`SELECT EXISTS (
 			SELECT 1 FROM users
 			WHERE role = 'SUPER_ADMIN' AND deleted_at IS NULL
-		)\`,
+		)`,
 	).Scan(&hasAdmin); err != nil {
 		return fmt.Errorf("check existing administrator: %w", err)
 	}
@@ -142,9 +142,9 @@ func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
 	}
 
 	tag, err := tx.Exec(ctx,
-		\`INSERT INTO users (email, password_hash, full_name, phone, role, is_active)
+		`INSERT INTO users (email, password_hash, full_name, phone, role, is_active)
 		 VALUES ($1, $2, $3, NULLIF($4, ''), 'SUPER_ADMIN', true)
-		 ON CONFLICT (email) DO NOTHING\`,
+		 ON CONFLICT (email) DO NOTHING`,
 		strings.TrimSpace(s.Email), string(hash), strings.TrimSpace(s.FullName), strings.TrimSpace(s.Phone),
 	)
 	if err != nil {

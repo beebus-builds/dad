@@ -97,17 +97,13 @@ load `/etc/shram-jagaran/api.env`.
 
 ### Migrations
 
-Migrations are raw SQL — apply them with `psql` or any migration runner that
-understands numbered up/down files.
+Migrations are raw SQL and are applied explicitly by the operator. The API server does not run migrations at startup. Use the tracked migration command below; it records applied versions in `schema_migrations` and skips already-applied files.
 
 ```bash
-psql "$DATABASE_URL" -f migrations/0001_initial_schema.up.sql
-psql "$DATABASE_URL" -f migrations/0002_seed_data.up.sql
+cd backend && DATABASE_URL="$DATABASE_URL" make migrate
 ```
 
-For idempotency on repeat deploys, wrap each migration in
-`BEGIN; ... COMMIT;` and use `IF NOT EXISTS` clauses (already done in
-`0001_initial_schema`).
+Run this command before deploying a backend version that requires new schema changes. Review the numbered SQL files first and back up production data before applying migrations.
 
 ### Backups
 

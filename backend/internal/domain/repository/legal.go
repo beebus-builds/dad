@@ -32,4 +32,6 @@ type ListIncidentsOptions struct {
 	PageSize int
 	Severity string
 	Status   string
+	BranchID string
+	BranchIDs []string
 }

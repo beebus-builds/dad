@@ -37,13 +37,21 @@ export default function MemberApplicationsPage() {
     queryKey: ["member-applications", status],
     queryFn: () => memberApplicationsService.list({ page: 1, pageSize: 50, status: status || undefined }),
   });
-  const review = useMutation({
-    mutationFn: (variables: { id: string; action: "APPROVE" | "REJECTED" | "PENDING"; branchId?: string }) =>
-      variables.action === "APPROVE"
-        ? memberApplicationsService.approve(variables.id, variables.branchId)
-        : memberApplicationsService.review(variables.id, variables.action),
+  const review = useMutation<
+    { membershipNumber?: string },
+    ApiError,
+    { id: string; action: "APPROVE" | "REJECTED" | "PENDING"; branchId?: string }
+  >({
+    mutationFn: async (variables) => {
+      if (variables.action === "APPROVE") {
+        const member = await memberApplicationsService.approve(variables.id, variables.branchId);
+        return { membershipNumber: member.membershipNumber };
+      }
+      await memberApplicationsService.review(variables.id, variables.action);
+      return {};
+    },
     onSuccess: (result, variables) => {
-      toast.success(variables.action === "APPROVE" ? `सदस्य सिर्जना भयो: ${"membershipNumber" in result ? result.membershipNumber : ""}` : variables.action === "REJECTED" ? "आवेदन अस्वीकृत गरियो" : "आवेदन पुनः खोलियो");
+      toast.success(variables.action === "APPROVE" ? `सदस्य सिर्जना भयो: ${result.membershipNumber ?? ""}` : variables.action === "REJECTED" ? "आवेदन अस्वीकृत गरियो" : "आवेदन पुनः खोलियो");
       queryClient.invalidateQueries({ queryKey: ["member-applications"] });
       queryClient.invalidateQueries({ queryKey: ["members"] });
       queryClient.invalidateQueries({ queryKey: ["membership-dues"] });

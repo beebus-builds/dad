@@ -72,9 +72,9 @@ func (h *Handlers) MembershipDuesOverview(c *gin.Context) {
 				WHERE p.member_id = scoped_members.id AND p.status = 'COMPLETED'
 			)),
 			COALESCE((SELECT SUM(p.amount) FROM membership_payments p JOIN scoped_members sm ON sm.id = p.member_id
-				WHERE p.status = 'COMPLETED' AND p.paid_at >= date_trunc('month', NOW())), 0),
+				WHERE p.status = 'COMPLETED' AND p.currency = 'NPR' AND p.paid_at >= date_trunc('month', NOW())), 0),
 			COALESCE((SELECT SUM(p.amount) FROM membership_payments p JOIN scoped_members sm ON sm.id = p.member_id
-				WHERE p.status = 'COMPLETED'), 0)
+				WHERE p.status = 'COMPLETED' AND p.currency = 'NPR'), 0)
 		FROM scoped_members
 	`, branchIDs).Scan(
 		&out.TotalMembers, &out.ActiveMembers, &out.ExpiredMembers, &out.ExpiringSoon,

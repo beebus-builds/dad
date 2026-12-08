@@ -31,7 +31,21 @@ func (h *Handlers) PublicBranchesList(c *gin.Context) {
 		handleErr(c, err)
 		return
 	}
-	response.OK(c, branches)
+	type publicBranch struct {
+		ID           string  `json:"id"`
+		Name         string  `json:"name"`
+		NameNepali   *string `json:"nameNepali,omitempty"`
+		ProvinceCode string  `json:"provinceCode"`
+		DistrictCode string  `json:"districtCode"`
+	}
+	out := make([]publicBranch, 0, len(branches))
+	for _, branch := range branches {
+		out = append(out, publicBranch{
+			ID: branch.ID, Name: branch.Name, NameNepali: branch.NameNepali,
+			ProvinceCode: branch.ProvinceCode, DistrictCode: branch.DistrictCode,
+		})
+	}
+	response.OK(c, out)
 }
 
 func (h *Handlers) PublicRegisterForEvent(c *gin.Context) {

@@ -147,6 +147,7 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 		public := api.Group("/public")
 		{
 			public.GET("/menu", h.PublicGetMenu)
+			public.GET("/branches", h.PublicBranchesList)
 			public.GET("/search", h.PublicSearch)
 			public.GET("/news", h.PublicListNews)
 			public.GET("/news/:slug", h.PublicGetNewsBySlug)

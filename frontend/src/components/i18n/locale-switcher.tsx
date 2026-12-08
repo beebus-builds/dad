@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { useTransition, useState, useEffect } from "react";
+import { useTransition, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "@/lib/i18n-navigation";
 import { locales, localeLabels, type Locale } from "@/i18n";
 import {
@@ -13,6 +13,9 @@ import { Globe } from "lucide-react";
 import Cookies from "js-cookie";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
+const subscribeToNothing = (_onStoreChange: () => void) => () => {};
+const getMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
 
 export function LocaleSwitcher() {
   const t = useTranslations("common");
@@ -20,9 +23,7 @@ export function LocaleSwitcher() {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(subscribeToNothing, getMountedSnapshot, getServerMountedSnapshot);
 
   const onSelect = (next: Locale) => {
     if (next === currentLocale) return;

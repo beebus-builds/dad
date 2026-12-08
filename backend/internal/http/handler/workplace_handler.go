@@ -252,7 +252,7 @@ func (h *Handlers) ListWorkplaceBranches(c *gin.Context) {
 	branchID, branchIDs := scopedBranchFilter(c, "")
 	query := `SELECT id,name FROM branches WHERE deleted_at IS NULL AND is_active=TRUE
 		AND ($1 = '' OR id = $1::uuid)
-		AND (cardinality($2::uuid[]) = 0 OR id = ANY($2::uuid[]))
+		AND (cardinality(COALESCE($2::uuid[], '{}'::uuid[])) = 0 OR id = ANY($2::uuid[]))
 		ORDER BY name`
 	rows, err := h.DB.Query(c.Request.Context(), query, branchID, branchIDs)
 	if err != nil { response.Error(c,500,"INTERNAL","Could not load branches"); return }

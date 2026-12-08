@@ -41,6 +41,7 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 			auth.POST("/forgot-password", authLimiter, h.ForgotPassword)
 			auth.POST("/reset-password", authLimiter, h.ResetPassword)
 			auth.POST("/verify-email", authLimiter, h.VerifyEmail)
+			auth.POST("/logout", h.Logout)
 			auth.POST("/resend-otp", authLimiter, h.ResendOTP)
 		}
 
@@ -48,7 +49,6 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 		authed.Use(middleware.Auth(jm), middleware.Audit(auditRepo))
 		{
 			authed.GET("/auth/me", h.Me)
-			authed.POST("/auth/logout", h.Logout)
 			authed.GET("/notifications", h.ListNotifications)
 			authed.PATCH("/notifications/:id/read", h.MarkRead)
 			authed.POST("/notifications/read-all", h.MarkAllRead)

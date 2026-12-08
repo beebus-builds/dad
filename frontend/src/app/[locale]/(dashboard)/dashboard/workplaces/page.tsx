@@ -27,6 +27,7 @@ export default function WorkplacesPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Workplace | null>(null);
   const [managing, setManaging] = useState<Workplace | null>(null);
   const [candidateSearch, setCandidateSearch] = useState("");
   const [role, setRole] = useState<"WORKER" | "REPRESENTATIVE">("WORKER");
@@ -56,10 +57,11 @@ export default function WorkplacesPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: () => workplaceService.create(form),
+    mutationFn: () => editing ? workplaceService.update(editing.id, form) : workplaceService.create(form),
     onSuccess: () => {
-      toast.success(t("created"));
+      toast.success(t(editing ? "updated" : "created"));
       setCreateOpen(false);
+      setEditing(null);
       setForm({ name: "", branchId: "", industry: "", registrationNumber: "", address: "", contactName: "", contactEmail: "", contactPhone: "", notes: "" });
       queryClient.invalidateQueries({ queryKey: ["workplaces"] });
     },
@@ -108,7 +110,7 @@ export default function WorkplacesPage() {
           description={t("subtitle")}
           actions={
             <PermissionGate permission={PERMISSIONS.MEMBERS_WRITE} fallback={null}>
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Button size="sm" onClick={() => { setEditing(null); setForm({ name: "", branchId: "", industry: "", registrationNumber: "", address: "", contactName: "", contactEmail: "", contactPhone: "", notes: "" }); setCreateOpen(true); }}>
                 <Plus className="h-4 w-4" /> {t("add")}
               </Button>
             </PermissionGate>
@@ -153,11 +155,21 @@ export default function WorkplacesPage() {
                     )}
                     <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
                       <Button variant="outline" size="sm" onClick={() => setManaging(workplace)}><Users className="h-4 w-4" />{t("manageMembers")}</Button>
-                      {workplace.status === "ACTIVE" && (
-                        <PermissionGate permission={PERMISSIONS.MEMBERS_WRITE} fallback={null}>
-                          <Button variant="ghost" size="sm" disabled={deactivateMutation.isPending} onClick={() => deactivateMutation.mutate(workplace.id)}>{t("deactivate")}</Button>
-                        </PermissionGate>
-                      )}
+                      <PermissionGate permission={PERMISSIONS.MEMBERS_WRITE} fallback={null}>
+                        <Button variant="ghost" size="sm" onClick={() => {
+                          setEditing(workplace);
+                          setForm({
+                            name: workplace.name, branchId: workplace.branchId, industry: workplace.industry ?? "",
+                            registrationNumber: workplace.registrationNumber ?? "", address: workplace.address ?? "",
+                            contactName: workplace.contactName ?? "", contactEmail: workplace.contactEmail ?? "",
+                            contactPhone: workplace.contactPhone ?? "", notes: workplace.notes ?? "",
+                          });
+                          setCreateOpen(true);
+                        }}>{tCommon("edit")}</Button>
+                        <Button variant="ghost" size="sm" disabled={deactivateMutation.isPending} onClick={() => deactivateMutation.mutate(workplace.id)}>
+                          {t(workplace.status === "ACTIVE" ? "deactivate" : "activate")}
+                        </Button>
+                      </PermissionGate>
                     </div>
                   </div>
                 ))}
@@ -177,16 +189,16 @@ export default function WorkplacesPage() {
         </Card>
       </div>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setEditing(null); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{t("createTitle")}</DialogTitle>
+            <DialogTitle>{t(editing ? "editTitle" : "createTitle")}</DialogTitle>
             <DialogDescription>{t("createDescription")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm sm:col-span-2"><span>{t("name")} *</span><Input value={form.name} onChange={(e) => updateForm("name", e.target.value)} required /></label>
             <label className="space-y-1 text-sm"><span>{t("branch")} *</span>
-              <select value={form.branchId} onChange={(e) => updateForm("branchId", e.target.value)} className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm">
+              <select disabled={Boolean(editing)} value={form.branchId} onChange={(e) => updateForm("branchId", e.target.value)} className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm">
                 <option value="">{t("selectBranch")}</option>
                 {(branchesQuery.data ?? []).map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
               </select>

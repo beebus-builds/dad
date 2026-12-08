@@ -31,8 +31,7 @@ Copy-Item .env.example .env
 # paste DATABASE_URL and JWT_SECRET (32+ chars) into .env
 
 # apply migrations (requires psql in PATH)
-psql $env:DATABASE_URL -f migrations/0001_initial_schema.up.sql
-psql $env:DATABASE_URL -f migrations/0002_seed_data.up.sql
+make migrate  # applies all pending numbered migrations once
 
 # build and run
 go build -o bin/api.exe ./cmd/api
@@ -41,7 +40,7 @@ go build -o bin/api.exe ./cmd/api
 
 The server listens on `:8080`. Health check: <http://localhost:8080/health>.
 
-Default super admin (from seed): `admin@shramjagaran.np` / `Admin@123`.
+The first super admin is bootstrapped from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the backend environment. Set a strong unique password before first startup.
 
 ### 3. Frontend
 

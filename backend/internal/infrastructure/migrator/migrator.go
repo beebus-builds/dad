@@ -111,11 +111,20 @@ func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
 		return fmt.Errorf("ADMIN_EMAIL and ADMIN_PASSWORD are required to bootstrap the first administrator")
 	}
 
-	// Never reset credentials or elevate an existing account on every restart.
-	// The bootstrap environment variables are only used until the first
-	// SUPER_ADMIN account exists.
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin administrator bootstrap: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	// Serialize concurrent first starts so two instances cannot bootstrap
+	// separate SUPER_ADMIN accounts at the same time.
+	if _, err := tx.Exec(ctx, \`SELECT pg_advisory_xact_lock(741928310)\`); err != nil {
+		return fmt.Errorf("lock administrator bootstrap: %w", err)
+	}
+
 	var hasAdmin bool
-	if err := pool.QueryRow(ctx,
+	if err := tx.QueryRow(ctx,
 		\`SELECT EXISTS (
 			SELECT 1 FROM users
 			WHERE role = 'SUPER_ADMIN' AND deleted_at IS NULL
@@ -124,7 +133,7 @@ func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
 		return fmt.Errorf("check existing administrator: %w", err)
 	}
 	if hasAdmin {
-		return nil
+		return tx.Commit(ctx)
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(s.Password), bcrypt.DefaultCost)
@@ -132,7 +141,7 @@ func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
 		return fmt.Errorf("hash password: %w", err)
 	}
 
-	tag, err := pool.Exec(ctx,
+	tag, err := tx.Exec(ctx,
 		\`INSERT INTO users (email, password_hash, full_name, phone, role, is_active)
 		 VALUES ($1, $2, $3, NULLIF($4, ''), 'SUPER_ADMIN', true)
 		 ON CONFLICT (email) DO NOTHING\`,
@@ -143,6 +152,9 @@ func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
 	}
 	if tag.RowsAffected() == 0 {
 		return fmt.Errorf("ADMIN_EMAIL %q already belongs to an account; create or promote the initial SUPER_ADMIN explicitly", s.Email)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit administrator bootstrap: %w", err)
 	}
 	return nil
 }

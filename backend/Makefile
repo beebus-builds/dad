@@ -11,8 +11,8 @@ help:
 	@echo "  test      Run unit tests"
 	@echo "  lint      Run golangci-lint"
 	@echo "  fmt       Run gofmt"
-	@echo "  migrate   Apply SQL migrations (requires psql + DATABASE_URL)"
-	@echo "  seed      Apply seed data (requires psql + DATABASE_URL)"
+	@echo "  migrate   Apply pending SQL migrations (explicit, tracked)"
+	@echo "  seed      Deprecated (seed data is included in migrations)"
 	@echo "  clean     Remove build artifacts"
 
 deps:
@@ -38,14 +38,10 @@ fmt:
 	gofmt -s -w .
 
 migrate:
-	@if [ -z "$$DATABASE_URL" ]; then echo "Set DATABASE_URL"; exit 1; fi
-	@for f in migrations/*.up.sql; do \
-		echo "Applying $$f..."; \
-		psql "$$DATABASE_URL" -f $$f || exit 1; \
-	done
+	go run ./cmd/migrate
 
 seed:
-	psql "$$DATABASE_URL" -f migrations/0002_seed_data.up.sql
+	@echo "Seed data is included in the numbered migrations; use make migrate."
 
 clean:
 	rm -rf bin tmp

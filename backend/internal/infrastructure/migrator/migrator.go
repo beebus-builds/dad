@@ -107,47 +107,42 @@ type AdminSeed struct {
 }
 
 func SeedAdmin(ctx context.Context, pool *pgxpool.Pool, s AdminSeed) error {
+	if strings.TrimSpace(s.Email) == "" || strings.TrimSpace(s.Password) == "" {
+		return fmt.Errorf("ADMIN_EMAIL and ADMIN_PASSWORD are required to bootstrap the first administrator")
+	}
+
+	// Never reset credentials or elevate an existing account on every restart.
+	// The bootstrap environment variables are only used until the first
+	// SUPER_ADMIN account exists.
+	var hasAdmin bool
+	if err := pool.QueryRow(ctx,
+		\`SELECT EXISTS (
+			SELECT 1 FROM users
+			WHERE role = 'SUPER_ADMIN' AND deleted_at IS NULL
+		)\`,
+	).Scan(&hasAdmin); err != nil {
+		return fmt.Errorf("check existing administrator: %w", err)
+	}
+	if hasAdmin {
+		return nil
+	}
+
 	hash, err := bcrypt.GenerateFromPassword([]byte(s.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return fmt.Errorf("hash password: %w", err)
 	}
 
-	// 1. If this email already exists (e.g. admin email was changed via
-	// the app), refresh it in place.
 	tag, err := pool.Exec(ctx,
-		`UPDATE users SET password_hash=$2, full_name=$3, phone=$4,
-		   role='SUPER_ADMIN', is_active=true, deleted_at=NULL, updated_at=NOW()
-		 WHERE email=$1`,
-		s.Email, string(hash), s.FullName, s.Phone,
+		\`INSERT INTO users (email, password_hash, full_name, phone, role, is_active)
+		 VALUES ($1, $2, $3, NULLIF($4, ''), 'SUPER_ADMIN', true)
+		 ON CONFLICT (email) DO NOTHING\`,
+		strings.TrimSpace(s.Email), string(hash), strings.TrimSpace(s.FullName), strings.TrimSpace(s.Phone),
 	)
 	if err != nil {
-		return fmt.Errorf("update admin: %w", err)
-	}
-	if tag.RowsAffected() > 0 {
-		return nil
-	}
-
-	// 2. Otherwise insert. The well-known id may already belong to a
-	// different email (admin email was changed via the app) — never steal
-	// that row; use a fresh UUID instead.
-	tag, err = pool.Exec(ctx,
-		`INSERT INTO users (id, email, password_hash, full_name, phone, role, is_active)
-		 VALUES ('00000000-0000-0000-0000-000000000001',$1,$2,$3,$4,'SUPER_ADMIN',true)
-		 ON CONFLICT (id) DO NOTHING`,
-		s.Email, string(hash), s.FullName, s.Phone,
-	)
-	if err != nil {
-		return fmt.Errorf("create admin: %w", err)
+		return fmt.Errorf("create initial administrator: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		if _, err := pool.Exec(ctx,
-			`INSERT INTO users (email, password_hash, full_name, phone, role, is_active)
-			 VALUES ($1,$2,$3,$4,'SUPER_ADMIN',true)
-			 ON CONFLICT (email) DO NOTHING`,
-			s.Email, string(hash), s.FullName, s.Phone,
-		); err != nil {
-			return fmt.Errorf("create admin (fallback id): %w", err)
-		}
+		return fmt.Errorf("ADMIN_EMAIL %q already belongs to an account; create or promote the initial SUPER_ADMIN explicitly", s.Email)
 	}
 	return nil
 }

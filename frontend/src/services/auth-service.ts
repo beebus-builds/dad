@@ -21,8 +21,6 @@ export type RegisterResult = {
 
 export type AuthResult = {
   user: User;
-  accessToken: string;
-  refreshToken: string;
 };
 
 export const authService = {
@@ -62,8 +60,8 @@ export const authService = {
   async resetPassword(token: string, password: string): Promise<void> {
     await api.post("/auth/reset-password", { token, password });
   },
-  async refresh(refreshToken: string): Promise<AuthResult> {
-    const { data } = await api.post<ApiResponse<AuthResult>>("/auth/refresh", { refreshToken });
+  async refresh(): Promise<AuthResult> {
+    const { data } = await api.post<ApiResponse<AuthResult>>("/auth/refresh", {});
     return data.data;
   },
 };

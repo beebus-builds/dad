@@ -88,9 +88,9 @@ export default function WorkplacesPage() {
     onError: (error: ApiError) => toast.error(error.message),
   });
   const deactivateMutation = useMutation({
-    mutationFn: (id: string) => workplaceService.update(id, { status: "INACTIVE" }),
-    onSuccess: () => {
-      toast.success(t("deactivated"));
+    mutationFn: ({ id, status }: { id: string; status: "ACTIVE" | "INACTIVE" }) => workplaceService.update(id, { status }),
+    onSuccess: (_data, variables) => {
+      toast.success(t(variables.status === "ACTIVE" ? "activated" : "deactivated"));
       queryClient.invalidateQueries({ queryKey: ["workplaces"] });
     },
     onError: (error: ApiError) => toast.error(error.message),
@@ -166,7 +166,7 @@ export default function WorkplacesPage() {
                           });
                           setCreateOpen(true);
                         }}>{tCommon("edit")}</Button>
-                        <Button variant="ghost" size="sm" disabled={deactivateMutation.isPending} onClick={() => deactivateMutation.mutate(workplace.id)}>
+                        <Button variant="ghost" size="sm" disabled={deactivateMutation.isPending} onClick={() => deactivateMutation.mutate({ id: workplace.id, status: workplace.status === "ACTIVE" ? "INACTIVE" : "ACTIVE" })}>
                           {t(workplace.status === "ACTIVE" ? "deactivate" : "activate")}
                         </Button>
                       </PermissionGate>

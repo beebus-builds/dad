@@ -43,6 +43,7 @@ func (h *Handlers) CreateEvent(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if in.BranchID == "" { scopedBranchID, _ := scopedBranchFilter(c, ""); in.BranchID = scopedBranchID }
 	if !workplaceBranchAllowed(c, in.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot create events outside your branch scope"); return }
 	m, err := h.Events.Create(c.Request.Context(), userID, in)
 	if err != nil {
@@ -76,7 +77,8 @@ func (h *Handlers) UpdateEvent(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
-	if body.CreateEventInput.BranchID != "" && !workplaceBranchAllowed(c, body.CreateEventInput.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot move events outside your branch scope"); return }
+	if body.CreateEventInput.BranchID == "" { body.CreateEventInput.BranchID = current.BranchID }
+	if !workplaceBranchAllowed(c, body.CreateEventInput.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot move events outside your branch scope"); return }
 	m, err := h.Events.Update(c.Request.Context(), c.Param("id"), body.CreateEventInput, body.Status)
 	if err != nil {
 		handleErr(c, err)
@@ -389,6 +391,7 @@ func (h *Handlers) CreateIncident(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if in.BranchID == "" { scopedBranchID, _ := scopedBranchFilter(c, ""); in.BranchID = scopedBranchID }
 	if !workplaceBranchAllowed(c, in.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot report incidents outside your branch scope"); return }
 	m, err := h.Incidents.Create(c.Request.Context(), userID, in)
 	if err != nil {

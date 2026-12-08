@@ -24,6 +24,7 @@ import { PermissionGate } from "@/components/auth/permission-gate";
 import { MemberTimeline } from "@/components/dashboard/member-timeline";
 import { TagEditor } from "@/components/dashboard/tag-editor";
 import { LogInteractionDialog } from "@/components/dashboard/log-interaction-dialog";
+import { MemberIdCard } from "@/components/dashboard/member-id-card";
 import { PERMISSIONS } from "@/lib/rbac";
 import { getInitials } from "@/lib/utils";
 import { useLocaleFormat } from "@/lib/use-locale-format";
@@ -127,6 +128,7 @@ export default function MemberDetailPage({
             </>
           }
         />
+        <MemberIdCard member={m} />
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-1">
             <CardContent className="space-y-4 p-6 text-center">

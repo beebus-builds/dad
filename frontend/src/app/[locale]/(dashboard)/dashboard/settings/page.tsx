@@ -15,13 +15,13 @@ import { PermissionGate } from "@/components/auth/permission-gate";
 import { Link } from "@/lib/i18n-navigation";
 import { PERMISSIONS } from "@/lib/rbac";
 import { api, type ApiResponse, ApiError } from "@/lib/api-client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
-  const [orgForm, setOrgForm] = useState<Record<string, string>>({});
+  const [orgForm, setOrgForm] = useState<Record<string, string> | null>(null);
 
   const { data: orgSettings, isLoading: orgLoading } = useQuery({
     queryKey: ["settings"],
@@ -31,9 +31,7 @@ export default function SettingsPage() {
     },
   });
 
-  useEffect(() => {
-    if (orgSettings) setOrgForm(orgSettings);
-  }, [orgSettings]);
+  const formValues = orgForm ?? orgSettings ?? {};
 
   const saveMutation = useMutation({
     mutationFn: async (payload: Record<string, string>) => {
@@ -77,26 +75,26 @@ export default function SettingsPage() {
                   <>
                     <div className="space-y-2">
                       <Label htmlFor="org-name">{t("organisation.name")}</Label>
-                      <Input id="org-name" value={orgForm.name || ""} onChange={(e) => setOrgForm(p => ({ ...p, name: e.target.value }))} />
+                      <Input id="org-name" value={formValues.name || ""} onChange={(e) => setOrgForm(p => ({ ...(p ?? orgSettings ?? {}), name: e.target.value }))} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="org-name-ne">{t("organisation.nameNepali")}</Label>
-                      <Input id="org-name-ne" className="font-devanagari" value={orgForm.nameNepali || ""} onChange={(e) => setOrgForm(p => ({ ...p, nameNepali: e.target.value }))} />
+                      <Input id="org-name-ne" className="font-devanagari" value={formValues.nameNepali || ""} onChange={(e) => setOrgForm(p => ({ ...(p ?? orgSettings ?? {}), nameNepali: e.target.value }))} />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
                       <Label htmlFor="org-tagline">{t("organisation.tagline")}</Label>
-                      <Input id="org-tagline" value={orgForm.tagline || ""} onChange={(e) => setOrgForm(p => ({ ...p, tagline: e.target.value }))} />
+                      <Input id="org-tagline" value={formValues.tagline || ""} onChange={(e) => setOrgForm(p => ({ ...(p ?? orgSettings ?? {}), tagline: e.target.value }))} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="org-email">{t("organisation.email")}</Label>
-                      <Input id="org-email" type="email" value={orgForm.email || ""} onChange={(e) => setOrgForm(p => ({ ...p, email: e.target.value }))} />
+                      <Input id="org-email" type="email" value={formValues.email || ""} onChange={(e) => setOrgForm(p => ({ ...(p ?? orgSettings ?? {}), email: e.target.value }))} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="org-phone">{t("organisation.phone")}</Label>
-                      <Input id="org-phone" value={orgForm.phone || ""} onChange={(e) => setOrgForm(p => ({ ...p, phone: e.target.value }))} />
+                      <Input id="org-phone" value={formValues.phone || ""} onChange={(e) => setOrgForm(p => ({ ...(p ?? orgSettings ?? {}), phone: e.target.value }))} />
                     </div>
                     <div className="sm:col-span-2">
-                      <Button disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(orgForm)}>
+                      <Button disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(formValues)}>
                         {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {tCommon("save")}
                       </Button>

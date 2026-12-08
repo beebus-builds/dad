@@ -89,4 +89,6 @@ type ListTrainingsOptions struct {
 	Page     int
 	PageSize int
 	Status   string
+	BranchID string
+	BranchIDs []string
 }

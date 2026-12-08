@@ -43,14 +43,14 @@ export default function MembershipDuesPage() {
               <Metric title={t("expiredMembers")} value={number(data.expiredMembers)} detail={t("expiredMembers")} icon={AlertCircle} />
               <Metric title={t("expiringSoon")} value={number(data.expiringSoon)} detail={t("expiringSoon")} icon={CalendarClock} />
               <Metric title={t("noPaymentHistory")} value={number(data.noPaymentHistory)} detail={t("noPaymentHistory")} icon={CreditCard} />
-              <Metric title={t("collectedThisMonth")} value={currency(data.collectedThisMonth, "NPR")} detail={`All-time collection: ${currency(data.collectedTotal, "NPR")}`} icon={CreditCard} />
+              <Metric title={t("collectedThisMonth")} value={currency(data.collectedThisMonth, "NPR")} detail={`${t("allTimeCollection")}: ${currency(data.collectedTotal, "NPR")}`} icon={CreditCard} />
             </div>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-3">
                 <div>
                   <CardTitle>{t("attention")}</CardTitle>
-                  <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t("followupDescription")}</p>
                 </div>
                 <Badge variant="outline">{number(data.attention.length)} shown</Badge>
               </CardHeader>
@@ -65,7 +65,7 @@ export default function MembershipDuesPage() {
               </CardContent>
             </Card>
             <p className="text-xs text-muted-foreground">
-              “No payment history” means no completed payment record exists. It does not confirm that a member owes money; configure membership fee rules before treating it as an unpaid balance.
+              {t("noPaymentNote")}
             </p>
           </>
         ) : null}
@@ -97,7 +97,7 @@ function AttentionRow({ member, date, t }: { member: MembershipAttentionItem; da
       <div className="min-w-0">
         <Link href={`/dashboard/members/${member.id}`} className="font-medium hover:underline">{member.fullName}</Link>
         <p className="text-xs text-muted-foreground">#{member.membershipNumber} · {member.branchName || "—"} · {member.phone}</p>
-        {member.expiresAt && <p className="mt-1 text-xs text-muted-foreground">Expires {date(member.expiresAt)}</p>}
+        {member.expiresAt && <p className="mt-1 text-xs text-muted-foreground">{t("expires")} {date(member.expiresAt)}</p>}
       </div>
       <div className="flex items-center gap-2">
         <Badge variant={variant}>{label}</Badge>

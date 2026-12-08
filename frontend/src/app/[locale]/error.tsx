@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";

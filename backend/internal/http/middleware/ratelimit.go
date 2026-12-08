@@ -14,9 +14,12 @@ type ipLimiter struct {
 	last time.Time
 }
 
+const maxTrackedVisitors = 10000
+
 type RateLimiter struct {
 	mu       sync.Mutex
 	visitors map[string]*ipLimiter
+	fallback *rate.Limiter
 	r        rate.Limit
 	burst    int
 }
@@ -24,6 +27,7 @@ type RateLimiter struct {
 func NewRateLimiter(perMinute int) *RateLimiter {
 	return &RateLimiter{
 		visitors: make(map[string]*ipLimiter),
+		fallback: rate.NewLimiter(rate.Limit(float64(perMinute)/60.0), perMinute),
 		r:        rate.Limit(float64(perMinute) / 60.0),
 		burst:    perMinute,
 	}
@@ -32,12 +36,34 @@ func NewRateLimiter(perMinute int) *RateLimiter {
 func (l *RateLimiter) get(ip string) *rate.Limiter {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	v, ok := l.visitors[ip]
-	if !ok || time.Since(v.last) > 10*time.Minute {
-		v = &ipLimiter{lim: rate.NewLimiter(l.r, l.burst)}
-		l.visitors[ip] = v
+
+	now := time.Now()
+	if v, ok := l.visitors[ip]; ok {
+		if now.Sub(v.last) > 10*time.Minute {
+			v = &ipLimiter{lim: rate.NewLimiter(l.r, l.burst)}
+			l.visitors[ip] = v
+		}
+		v.last = now
+		return v.lim
 	}
-	v.last = time.Now()
+
+	// Expire inactive entries before accepting a new client. This keeps the
+	// in-memory IP table bounded even if requests arrive from many unique IPs.
+	if len(l.visitors) >= maxTrackedVisitors {
+		for key, visitor := range l.visitors {
+			if now.Sub(visitor.last) > 10*time.Minute {
+				delete(l.visitors, key)
+			}
+		}
+	}
+	if len(l.visitors) >= maxTrackedVisitors {
+		// Unknown clients share a conservative overflow bucket rather than
+		// allowing unbounded memory growth from spoofed/rotating source IPs.
+		return l.fallback
+	}
+
+	v := &ipLimiter{lim: rate.NewLimiter(l.r, l.burst), last: now}
+	l.visitors[ip] = v
 	return v.lim
 }
 

@@ -8,6 +8,7 @@ import {
   Briefcase,
   Calendar,
   FileText,
+  Factory,
   Gavel,
   GraduationCap,
   HandHeart,
@@ -38,6 +39,7 @@ type NavItem = {
     | "reports"
     | "notifications"
     | "members"
+    | "workplaces"
     | "complaints"
     | "events"
     | "news"
@@ -97,6 +99,12 @@ const SECTIONS: NavSection[] = [
         key: "users",
         icon: UserCog,
         permission: PERMISSIONS.USERS_MANAGE,
+      },
+      {
+        href: "/dashboard/workplaces",
+        key: "workplaces",
+        icon: Factory,
+        permission: PERMISSIONS.MEMBERS_READ,
       },
       {
         href: "/dashboard/branches",

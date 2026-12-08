@@ -250,11 +250,17 @@ func itoa(n int) string {
 
 func (h *Handlers) ListWorkplaceBranches(c *gin.Context) {
 	branchID, branchIDs := scopedBranchFilter(c, "")
-	query := `SELECT id,name FROM branches WHERE deleted_at IS NULL AND is_active=TRUE
-		AND ($1 = '' OR id = $1::uuid)
-		AND (cardinality(COALESCE($2::uuid[], '{}'::uuid[])) = 0 OR id = ANY($2::uuid[]))
-		ORDER BY name`
-	rows, err := h.DB.Query(c.Request.Context(), query, branchID, branchIDs)
+	query := `SELECT id,name FROM branches WHERE deleted_at IS NULL AND is_active=TRUE`
+	args := []any{}
+	if branchID != "" {
+		args = append(args, branchID)
+		query += " AND id = $" + itoa(len(args)) + "::uuid"
+	} else if len(branchIDs) > 0 {
+		args = append(args, branchIDs)
+		query += " AND id::text = ANY($" + itoa(len(args)) + "::text[])"
+	}
+	query += " ORDER BY name"
+	rows, err := h.DB.Query(c.Request.Context(), query, args...)
 	if err != nil { response.Error(c,500,"INTERNAL","Could not load branches"); return }
 	defer rows.Close()
 	type branchOption struct { ID string `json:"id"`; Name string `json:"name"` }

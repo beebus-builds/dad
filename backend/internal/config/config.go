@@ -183,7 +183,7 @@ func Load() (*Config, error) {
 			Window:   getEnvDuration("RATE_LIMIT_WINDOW", 1*time.Minute),
 		},
 		CORS: CORSConfig{
-			Origins: strings.Split(getEnv("CORS_ORIGINS", "http://localhost:3000"), ","),
+			Origins: splitCSV(getEnv("CORS_ORIGINS", "http://localhost:3000")),
 		},
 		Admin: AdminConfig{
 			Email:    getEnv("ADMIN_EMAIL", "admin@shramjagaran.np"),

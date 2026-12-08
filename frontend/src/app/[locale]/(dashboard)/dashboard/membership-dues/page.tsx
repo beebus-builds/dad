@@ -52,7 +52,7 @@ export default function MembershipDuesPage() {
                   <CardTitle>{t("attention")}</CardTitle>
                   <p className="mt-1 text-sm text-muted-foreground">{t("followupDescription")}</p>
                 </div>
-                <Badge variant="outline">{number(data.attention.length)} shown</Badge>
+                <Badge variant="outline">{number(data.attention.length)} {t("shown")}</Badge>
               </CardHeader>
               <CardContent>
                 {data.attention.length === 0 ? (

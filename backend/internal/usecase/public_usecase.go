@@ -120,6 +120,24 @@ func (s *ContactService) Create(ctx context.Context, in CreateContactInput) (*en
 	return m, nil
 }
 
+func (s *MemberApplicationService) List(ctx context.Context, opts repository.ListMemberApplicationsOptions) ([]entity.MemberApplication, int, error) {
+	if opts.Page < 1 {
+		opts.Page = 1
+	}
+	if opts.PageSize < 1 || opts.PageSize > 100 {
+		opts.PageSize = 20
+	}
+	return s.repo.List(ctx, opts)
+}
+
+func (s *MemberApplicationService) Review(ctx context.Context, id, status, branchID string, branchIDs []string) (*entity.MemberApplication, error) {
+	status = strings.ToUpper(strings.TrimSpace(status))
+	if status != "APPROVED" && status != "REJECTED" && status != "PENDING" {
+		return nil, apperror.New(422, "VALIDATION", "status must be APPROVED, REJECTED, or PENDING")
+	}
+	return s.repo.UpdateStatus(ctx, id, status, branchID, branchIDs)
+}
+
 func (s *MemberApplicationService) Apply(ctx context.Context, in MemberApplyInput) (*entity.MemberApplication, error) {
 	if strings.TrimSpace(in.FullName) == "" {
 		return nil, apperror.New(422, "VALIDATION", "fullName is required")

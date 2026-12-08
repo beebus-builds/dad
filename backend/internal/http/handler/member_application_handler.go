@@ -46,3 +46,27 @@ func (h *Handlers) ReviewMemberApplication(c *gin.Context) {
 	}
 	response.OK(c, item)
 }
+
+func (h *Handlers) ApproveMemberApplication(c *gin.Context) {
+	var in struct {
+		BranchID string `json:"branchId"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Error(c, 422, "VALIDATION", err.Error())
+		return
+	}
+	branchID := ""
+	var branchIDs []string
+	if scoped, ok := c.Get(middleware.CtxScopeBranchID); ok {
+		branchID, _ = scoped.(string)
+	}
+	if scoped, ok := c.Get(middleware.CtxScopeBranchIDs); ok {
+		branchIDs, _ = scoped.([]string)
+	}
+	member, err := h.MemberApps.Approve(c.Request.Context(), c.Param("id"), in.BranchID, branchID, branchIDs)
+	if err != nil {
+		handleErr(c, err)
+		return
+	}
+	response.Created(c, member)
+}

@@ -185,6 +185,11 @@ func (h *Handlers) DeleteWorkplace(c *gin.Context) {
 	w, err := h.getWorkplaceBranch(c,c.Param("id"))
 	if err != nil { response.Error(c,404,"NOT_FOUND","Workplace not found"); return }
 	if !workplaceBranchAllowed(c,w) { response.Error(c,403,"FORBIDDEN","You cannot delete this workplace"); return }
+	var activeMembers int
+	if err:=h.DB.QueryRow(c.Request.Context(),`SELECT COUNT(*) FROM workplace_members WHERE workplace_id=$1 AND ended_at IS NULL`,c.Param("id")).Scan(&activeMembers);err!=nil {
+		response.Error(c,500,"INTERNAL","Could not verify workplace assignments"); return
+	}
+	if activeMembers>0 { response.Error(c,409,"CONFLICT","Remove all assigned members before deleting this workplace"); return }
 	_, err = h.DB.Exec(c.Request.Context(), `UPDATE workplaces SET deleted_at=NOW(),updated_at=NOW(),status='INACTIVE' WHERE id=$1 AND deleted_at IS NULL`, c.Param("id"))
 	if err != nil { response.Error(c,500,"INTERNAL","Could not delete workplace"); return }
 	response.NoContent(c)

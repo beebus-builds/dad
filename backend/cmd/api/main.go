@@ -15,7 +15,6 @@ import (
 	"github.com/shramjagaran/cms-backend/internal/http/router"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/cache"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/db"
-	"github.com/shramjagaran/cms-backend/internal/infrastructure/migrator"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/postgres"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/storage"
 	"github.com/shramjagaran/cms-backend/internal/scheduler"
@@ -57,10 +56,7 @@ func run() error {
 	defer pool.Close()
 	logger.L.Info("db pool ready")
 
-	if err := migrator.MigrateAll(ctx, pool); err != nil {
-		logger.L.Fatal("migration failed", zap.Error(err))
-	}
-	logger.L.Info("migrations applied")
+	logger.L.Info("database migrations are operator-managed; ensure pending migrations are applied before starting the API")
 
 	if err := migrator.SeedAdmin(ctx, pool, migrator.AdminSeed{
 		Email:    cfg.Admin.Email,

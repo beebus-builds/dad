@@ -40,6 +40,8 @@ type ListEventsOptions struct {
 	Status   string
 	Category string
 	Upcoming bool
+	BranchID string
+	BranchIDs []string
 }
 
 type NewsRepository interface {

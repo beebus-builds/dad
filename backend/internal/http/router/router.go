@@ -76,7 +76,7 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 		api.Group("/member-applications").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersRead)).
 			GET("", h.ListMemberApplications)
 		api.Group("/member-applications").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite), middleware.Audit(auditRepo)).
-			PATCH("/:id/review", h.ReviewMemberApplication)
+			PATCH("/:id/review", h.ReviewMemberApplication).POST("/:id/approve", h.ApproveMemberApplication)
 		memberWrite := api.Group("/members").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermMembersWrite), middleware.Audit(auditRepo))
 		memberWrite.POST("", h.CreateMember).POST("/import", h.ImportMembers).PATCH("/:id", h.UpdateMember).DELETE("/:id", h.DeleteMember).
 			POST("/:id/communication-logs", h.CreateCommunicationLog).POST("/:id/payments", h.CreateMembershipPayment)

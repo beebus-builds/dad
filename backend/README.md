@@ -79,18 +79,13 @@ cp .env.example .env
 
 ```bash
 make deps
-make migrate    # apply 0001 + 0002 migrations
+make migrate    # apply every pending numbered migration once (tracked in schema_migrations)
 make run        # starts the API on :8080
 ```
 
 ### 4. Seed admin user
 
-The default super admin is created by `0002_seed_data.up.sql`:
-
-- **email**: `admin@shramjagaran.np`
-- **password**: `Admin@123`
-
-> **Change this password in production!**
+The first super admin is bootstrapped at API startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. Choose a strong unique password before the first start. Once a `SUPER_ADMIN` exists, restarts will not reset its password or role.
 
 ### 5. Test the API
 
@@ -125,7 +120,7 @@ enforced both at the edge (middleware) and inside use cases. See
 
 ```
 backend/
-├── cmd/api/main.go
+├── cmd/api/main.go\n├── cmd/migrate/main.go
 ├── internal/
 │   ├── config/config.go
 │   ├── domain/

@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   BarChart3,
   Bell,
+  CreditCard,
   Briefcase,
   Calendar,
   FileText,
@@ -39,6 +40,7 @@ type NavItem = {
     | "reports"
     | "notifications"
     | "members"
+    | "membershipDues"
     | "workplaces"
     | "complaints"
     | "events"
@@ -92,6 +94,12 @@ const SECTIONS: NavSection[] = [
         href: "/dashboard/members",
         key: "members",
         icon: Users,
+        permission: PERMISSIONS.MEMBERS_READ,
+      },
+      {
+        href: "/dashboard/membership-dues",
+        key: "membershipDues",
+        icon: CreditCard,
         permission: PERMISSIONS.MEMBERS_READ,
       },
       {

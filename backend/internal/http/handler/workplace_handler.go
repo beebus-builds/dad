@@ -215,11 +215,14 @@ func (h *Handlers) AssignWorkplaceMember(c *gin.Context) {
 	if in.Role!="WORKER" && in.Role!="REPRESENTATIVE"{response.Error(c,422,"VALIDATION","Role must be WORKER or REPRESENTATIVE");return}
 	var startedAt any
 	if in.StartedAt!="" { parsed,err:=time.Parse("2006-01-02",in.StartedAt);if err!=nil{response.Error(c,422,"VALIDATION","startedAt must use YYYY-MM-DD");return};startedAt=parsed }
+	var workplaceStatus string
+	if err:=h.DB.QueryRow(c.Request.Context(),"SELECT status FROM workplaces WHERE id=$1 AND deleted_at IS NULL",c.Param("id")).Scan(&workplaceStatus);err!=nil{response.Error(c,404,"NOT_FOUND","Workplace not found");return}
+	if workplaceStatus!="ACTIVE" { response.Error(c,422,"VALIDATION","Cannot assign members to an inactive workplace"); return }
 	tx,err:=h.DB.Begin(c.Request.Context());if err!=nil{response.Error(c,500,"INTERNAL","Could not assign member");return};defer tx.Rollback(c.Request.Context())
 	var memberBranch string
 	if err:=tx.QueryRow(c.Request.Context(),"SELECT branch_id FROM members WHERE id=$1 AND deleted_at IS NULL",c.Param("memberId")).Scan(&memberBranch);err!=nil{response.Error(c,404,"NOT_FOUND","Member not found");return}
 	if memberBranch != branchID { response.Error(c,422,"VALIDATION","Member and workplace must belong to the same branch"); return }; if !workplaceBranchAllowed(c,memberBranch){response.Error(c,403,"FORBIDDEN","You cannot assign members outside your branch scope");return}
-	_,err=tx.Exec(c.Request.Context(),`UPDATE workplace_members SET is_primary=FALSE,updated_at=NOW() WHERE member_id=$1 AND ended_at IS NULL AND is_primary=TRUE`,c.Param("memberId"))
+	_,err=tx.Exec(c.Request.Context(),`UPDATE workplace_members SET is_primary=FALSE,ended_at=CURRENT_DATE,updated_at=NOW() WHERE member_id=$1 AND ended_at IS NULL AND is_primary=TRUE`,c.Param("memberId"))
 	if err==nil { _,err=tx.Exec(c.Request.Context(),`INSERT INTO workplace_members(workplace_id,member_id,role,is_primary,started_at)
 		VALUES($1,$2,$3,TRUE,$4) ON CONFLICT (workplace_id,member_id) WHERE ended_at IS NULL
 		DO UPDATE SET role=EXCLUDED.role,is_primary=TRUE,started_at=COALESCE(EXCLUDED.started_at,workplace_members.started_at),updated_at=NOW()`,c.Param("id"),c.Param("memberId"),in.Role,startedAt) }

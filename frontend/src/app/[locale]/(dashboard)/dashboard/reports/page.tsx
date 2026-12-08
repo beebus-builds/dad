@@ -74,8 +74,8 @@ export default function ReportsPage() {
           title={t("title")}
           description={t("subtitle")}
           actions={
-            <Button size="sm" variant="outline">
-              <Download className="h-4 w-4" /> {t("exportPdf")}
+            <Button size="sm" variant="outline" onClick={exportReportCSV} disabled={!data}>
+              <Download className="h-4 w-4" /> {t("exportCsv")}
             </Button>
           }
         />

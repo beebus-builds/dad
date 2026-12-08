@@ -85,6 +85,14 @@ func (r *memberRepo) List(ctx context.Context, opts repository.ListMembersOption
 		args = append(args, "%"+opts.Search+"%")
 		conds = append(conds, fmt.Sprintf("(full_name ILIKE $%d OR membership_number ILIKE $%d OR phone ILIKE $%d)", len(args), len(args), len(args)))
 	}
+	if opts.Employer != "" {
+		args = append(args, "%"+opts.Employer+"%")
+		conds = append(conds, fmt.Sprintf("employer ILIKE $%d", len(args)))
+	}
+	if opts.Occupation != "" {
+		args = append(args, "%"+opts.Occupation+"%")
+		conds = append(conds, fmt.Sprintf("occupation ILIKE $%d", len(args)))
+	}
 	if opts.BranchID != "" {
 		args = append(args, opts.BranchID)
 		conds = append(conds, fmt.Sprintf("branch_id=$%d", len(args)))

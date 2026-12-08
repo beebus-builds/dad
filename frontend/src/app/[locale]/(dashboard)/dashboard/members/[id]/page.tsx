@@ -253,7 +253,7 @@ export default function MemberDetailPage({
               </CardContent>
             </Card>
             <PermissionGate permission={PERMISSIONS.MEMBERS_READ} fallback={null}>
-              <MembershipPayments memberId={m.id} />
+              <MembershipPayments memberId={m.id} memberName={m.fullName} membershipNumber={m.membershipNumber} />
             </PermissionGate>
             <Card>
               <CardHeader>

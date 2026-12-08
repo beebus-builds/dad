@@ -21,7 +21,7 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 	r.Use(middleware.Recovery())
 	r.Use(middleware.SecurityHeaders())
 	r.Use(middleware.CORS(cfg.CORS.Origins))
-	r.Use(middleware.NewRateLimiter(cfg.RateLimit.Requests).Middleware())
+	r.Use(middleware.NewRateLimiterWithWindow(cfg.RateLimit.Requests, cfg.RateLimit.Window).Middleware())
 	if len(cfg.HTTP.TrustedProxies) > 0 {
 		_ = r.SetTrustedProxies(cfg.HTTP.TrustedProxies)
 	}

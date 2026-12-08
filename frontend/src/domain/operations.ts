@@ -38,3 +38,45 @@ export type BranchBreakdown = {
   members: number;
   complaints: number;
 };
+
+export type Workplace = {
+  id: string;
+  name: string;
+  industry?: string;
+  registrationNumber?: string;
+  branchId: string;
+  branchName?: string;
+  address?: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  status: "ACTIVE" | "INACTIVE";
+  notes?: string;
+  memberCount: number;
+  representativeCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WorkplaceMember = {
+  id: string;
+  membershipNumber: string;
+  fullName: string;
+  fullNameNepali?: string;
+  phone: string;
+  status: string;
+  role: "WORKER" | "REPRESENTATIVE";
+  startedAt?: string;
+};
+
+export type WorkplaceCandidate = {
+  id: string;
+  membershipNumber: string;
+  fullName: string;
+  phone: string;
+};
+
+export type WorkplaceBranchOption = {
+  id: string;
+  name: string;
+};

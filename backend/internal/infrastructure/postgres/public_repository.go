@@ -2,12 +2,16 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"time"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/shramjagaran/cms-backend/internal/domain/entity"
 	"github.com/shramjagaran/cms-backend/internal/domain/repository"
+	"github.com/shramjagaran/cms-backend/pkg/apperror"
 )
 
 type publicEventRegRepo struct{ pool *pgxpool.Pool }
@@ -109,6 +113,62 @@ func (r *memberAppRepo) UpdateStatus(ctx context.Context, id, status, branchID s
 		return nil, err
 	}
 	return a, nil
+}
+
+func (r *memberAppRepo) Approve(ctx context.Context, id, requestedBranchID, branchID string, branchIDs []string) (*entity.Member, error) {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil { return nil, err }
+	defer tx.Rollback(ctx)
+	var app entity.MemberApplication
+	err = tx.QueryRow(ctx, `SELECT id, full_name, email, phone, address, branch_id, occupation, employer, status, member_id
+		FROM member_applications WHERE id=$1 FOR UPDATE`, id).Scan(
+		&app.ID, &app.FullName, &app.Email, &app.Phone, &app.Address, &app.BranchID, &app.Occupation, &app.Employer, &app.Status, &app.MemberID,
+	)
+	if errors.Is(err, pgx.ErrNoRows) { return nil, apperror.ErrNotFound }
+	if err != nil { return nil, err }
+	if app.Status == "APPROVED" && app.MemberID != nil {
+		m := &entity.Member{}
+		if err := scanMember(m, tx.QueryRow(ctx, `SELECT `+memberColumns+` FROM members WHERE id=$1 AND deleted_at IS NULL`, *app.MemberID)); err != nil { return nil, err }
+		if err := tx.Commit(ctx); err != nil { return nil, err }
+		return m, nil
+	}
+	if app.Status != "PENDING" { return nil, apperror.New(409, "INVALID_STATE", "Only pending applications can be approved") }
+	if app.BranchID == nil || strings.TrimSpace(*app.BranchID) == "" {
+		if strings.TrimSpace(requestedBranchID) == "" { return nil, apperror.New(422, "BRANCH_REQUIRED", "Select a branch before approving this application") }
+		app.BranchID = &requestedBranchID
+	} else if requestedBranchID != "" && requestedBranchID != *app.BranchID {
+		return nil, apperror.New(422, "BRANCH_MISMATCH", "Application already belongs to a different branch")
+	}
+	if branchID != "" && *app.BranchID != branchID { return nil, apperror.ErrForbidden }
+	if len(branchIDs) > 0 {
+		allowed := false
+		for _, allowedID := range branchIDs { if allowedID == *app.BranchID { allowed = true; break } }
+		if !allowed { return nil, apperror.ErrForbidden }
+	}
+	// Serialize approvals sharing either identifier to prevent duplicate members on concurrent requests.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-phone:"+strings.TrimSpace(app.Phone)); err != nil { return nil, err }
+	if app.Email != nil && strings.TrimSpace(*app.Email) != "" {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-email:"+strings.ToLower(strings.TrimSpace(*app.Email))); err != nil { return nil, err }
+	}
+	var duplicate bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM members WHERE deleted_at IS NULL AND (phone=$1 OR ($2 <> '' AND lower(email)=lower($2))))`, strings.TrimSpace(app.Phone), emailValue(app.Email)).Scan(&duplicate); err != nil { return nil, err }
+	if duplicate { return nil, apperror.New(409, "DUPLICATE_MEMBER", "A member with this phone number or email already exists") }
+	var membershipNumber string
+	if err := tx.QueryRow(ctx, `SELECT 'SJ-' || to_char(CURRENT_DATE, 'YYYY') || '-' || lpad(nextval('membership_number_seq')::text, 6, '0')`).Scan(&membershipNumber); err != nil { return nil, err }
+	m := &entity.Member{MembershipNumber: membershipNumber, FullName: app.FullName, Email: app.Email, Phone: strings.TrimSpace(app.Phone), Address: app.Address, BranchID: *app.BranchID, Tier: entity.MemberTierStandard, Status: entity.MemberStatusActive, JoinedAt: time.Now(), Tags: []string{}}
+	err = tx.QueryRow(ctx, `INSERT INTO members (membership_number, full_name, email, phone, address, branch_id, occupation, employer, tier, status, joined_at, tags)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NOW(),'{}') RETURNING id, created_at, updated_at`,
+		m.MembershipNumber, m.FullName, m.Email, m.Phone, m.Address, m.BranchID, app.Occupation, app.Employer, m.Tier, m.Status,
+	).Scan(&m.ID, &m.CreatedAt, &m.UpdatedAt)
+	if err != nil { return nil, err }
+	if err := tx.QueryRow(ctx, `UPDATE member_applications SET status='APPROVED', member_id=$2, branch_id=$3, updated_at=NOW() WHERE id=$1 RETURNING updated_at`, id, m.ID, m.BranchID).Scan(&app.UpdatedAt); err != nil { return nil, err }
+	if err := tx.Commit(ctx); err != nil { return nil, err }
+	return m, nil
+}
+
+func emailValue(email *string) string {
+	if email == nil { return "" }
+	return strings.TrimSpace(*email)
 }
 
 type contactRepo struct{ pool *pgxpool.Pool }

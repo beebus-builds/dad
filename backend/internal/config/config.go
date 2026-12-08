@@ -200,7 +200,13 @@ func Load() (*Config, error) {
 }
 
 func (c *Config) validate() error {
-	if c.RateLimit.Requests <= 0 {\n\t\treturn fmt.Errorf("RATE_LIMIT_REQUESTS must be greater than zero")\n\t}\n\tif c.RateLimit.Window <= 0 {\n\t\treturn fmt.Errorf("RATE_LIMIT_WINDOW must be greater than zero")\n\t}\n\tif c.Database.URL == "" {
+	if c.RateLimit.Requests <= 0 {
+\t\treturn fmt.Errorf("RATE_LIMIT_REQUESTS must be greater than zero")
+\t}
+\tif c.RateLimit.Window <= 0 {
+\t\treturn fmt.Errorf("RATE_LIMIT_WINDOW must be greater than zero")
+\t}
+\tif c.Database.URL == "" {
 		return fmt.Errorf("DATABASE_URL is required")
 	}
 	if c.JWT.Secret == "" {

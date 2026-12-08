@@ -93,11 +93,17 @@ func TestHandler_Login_Success(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if resp.Data.AccessToken == "" {
-		t.Error("expected access token in response")
+	if resp.Data.AccessToken != "" || resp.Data.RefreshToken != "" {
+		t.Error("authentication tokens must not be exposed in the JSON response")
 	}
-	if got := w.Result().Cookies(); len(got) < 2 {
-		t.Errorf("expected 2 cookies, got %d", len(got))
+	cookies := w.Result().Cookies()
+	if len(cookies) < 2 {
+		t.Fatalf("expected 2 auth cookies, got %d", len(cookies))
+	}
+	for _, cookie := range cookies {
+		if !cookie.HttpOnly {
+			t.Errorf("cookie %q must be HttpOnly", cookie.Name)
+		}
 	}
 }
 

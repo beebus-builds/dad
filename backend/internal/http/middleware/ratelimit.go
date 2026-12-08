@@ -25,11 +25,18 @@ type RateLimiter struct {
 }
 
 func NewRateLimiter(perMinute int) *RateLimiter {
+	return NewRateLimiterWithWindow(perMinute, time.Minute)
+}
+
+func NewRateLimiterWithWindow(requests int, window time.Duration) *RateLimiter {
+	if window <= 0 { window = time.Minute }
+	if requests <= 0 { requests = 1 }
+	perSecond := rate.Limit(float64(requests) / window.Seconds())
 	return &RateLimiter{
 		visitors: make(map[string]*ipLimiter),
-		fallback: rate.NewLimiter(rate.Limit(float64(perMinute)/60.0), perMinute),
-		r:        rate.Limit(float64(perMinute) / 60.0),
-		burst:    perMinute,
+		fallback: rate.NewLimiter(perSecond, requests),
+		r:        perSecond,
+		burst:    requests,
 	}
 }
 

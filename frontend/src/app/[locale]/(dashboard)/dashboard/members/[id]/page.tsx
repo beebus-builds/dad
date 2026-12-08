@@ -25,6 +25,7 @@ import { MemberTimeline } from "@/components/dashboard/member-timeline";
 import { TagEditor } from "@/components/dashboard/tag-editor";
 import { LogInteractionDialog } from "@/components/dashboard/log-interaction-dialog";
 import { MemberIdCard } from "@/components/dashboard/member-id-card";
+import { MembershipPayments } from "@/components/dashboard/membership-payments";
 import { PERMISSIONS } from "@/lib/rbac";
 import { getInitials } from "@/lib/utils";
 import { useLocaleFormat } from "@/lib/use-locale-format";
@@ -251,6 +252,9 @@ export default function MemberDetailPage({
                 <Info label={t("detail.expires")} value={m.expiresAt ? date(m.expiresAt) : PLACEHOLDER} />
               </CardContent>
             </Card>
+            <PermissionGate permission={PERMISSIONS.MEMBERS_READ} fallback={null}>
+              <MembershipPayments memberId={m.id} />
+            </PermissionGate>
             <Card>
               <CardHeader>
                 <CardTitle>{t("detail.activity")}</CardTitle>

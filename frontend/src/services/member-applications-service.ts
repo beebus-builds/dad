@@ -11,6 +11,7 @@ export type MemberApplication = {
   employer?: string;
   notes?: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
+  memberId?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -20,7 +21,14 @@ export const memberApplicationsService = {
     const { data } = await api.get<Paginated<MemberApplication>>("/member-applications", { params });
     return data;
   },
-  async review(id: string, status: MemberApplication["status"]) {
+  async approve(id: string, branchId?: string) {
+    const { data } = await api.post<ApiResponse<{ id: string; membershipNumber: string; fullName: string }>>(
+      `/member-applications/${id}/approve`,
+      branchId ? { branchId } : {},
+    );
+    return data.data;
+  },
+  async review(id: string, status: Exclude<MemberApplication["status"], "APPROVED">) {
     const { data } = await api.patch<ApiResponse<MemberApplication>>(
       `/member-applications/${id}/review`,
       { status },

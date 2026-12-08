@@ -25,6 +25,15 @@ func (h *Handlers) PublicGetNewsBySlug(c *gin.Context) {
 	response.OK(c, m)
 }
 
+func (h *Handlers) PublicBranchesList(c *gin.Context) {
+	branches, err := h.Branches.List(c.Request.Context())
+	if err != nil {
+		handleErr(c, err)
+		return
+	}
+	response.OK(c, branches)
+}
+
 func (h *Handlers) PublicRegisterForEvent(c *gin.Context) {
 	var in usecase.RegisterForEventInput
 	if err := c.ShouldBindJSON(&in); err != nil {

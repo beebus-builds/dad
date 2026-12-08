@@ -45,8 +45,10 @@ func buildListOpts(c *gin.Context, page, size int) repository.ListMembersOptions
 	return repository.ListMembersOptions{
 		Page:      page,
 		PageSize:  size,
-		Search:    c.Query("search"),
-		BranchID:  branchID,
+		Search:     c.Query("search"),
+		Employer:   c.Query("employer"),
+		Occupation: c.Query("occupation"),
+		BranchID:   branchID,
 		BranchIDs: branchIDs,
 		Status:    c.Query("status"),
 		Tier:      c.Query("tier"),

@@ -186,6 +186,13 @@ func (r *incidentRepo) List(ctx context.Context, opts repository.ListIncidentsOp
 		args = append(args, opts.Status)
 		conds = append(conds, fmt.Sprintf("status=$%d", len(args)))
 	}
+	if opts.BranchID != "" {
+		args = append(args, opts.BranchID)
+		conds = append(conds, fmt.Sprintf("branch_id=$%d", len(args)))
+	} else if len(opts.BranchIDs) > 0 {
+		args = append(args, opts.BranchIDs)
+		conds = append(conds, fmt.Sprintf("branch_id::text = ANY($%d::text[])", len(args)))
+	}
 	where := "WHERE " + strings.Join(conds, " AND ")
 	var total int
 	if err := r.pool.QueryRow(ctx, "SELECT COUNT(*) FROM worker_incidents "+where, args...).Scan(&total); err != nil {

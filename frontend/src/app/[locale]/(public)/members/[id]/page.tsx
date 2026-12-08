@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState, useEffect } from "react";
+import { use } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n-navigation";
 import { ArrowLeft, MapPin, Briefcase, Building2, BadgeCheck, Calendar } from "lucide-react";
@@ -10,23 +11,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { publicService } from "@/services/public-service";
 import { useLocaleFormat } from "@/lib/use-locale-format";
-import type { Member } from "@/types";
 
 export default function PublicMemberProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const t = useTranslations("common");
   const { date } = useLocaleFormat();
   const { id } = use(params);
-  const [member, setMember] = useState<Member | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    publicService
-      .getMemberProfile(id)
-      .then(setMember)
-      .catch(() => setMember(null))
-      .finally(() => setLoading(false));
-  }, [id]);
+  const { data: member, isLoading: loading } = useQuery({
+    queryKey: ["public-member", id],
+    queryFn: () => publicService.getMemberProfile(id),
+    enabled: Boolean(id),
+    retry: false,
+  });
 
   if (loading)
     return (

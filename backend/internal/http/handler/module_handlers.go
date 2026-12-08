@@ -13,13 +13,16 @@ import (
 )
 
 func (h *Handlers) ListEvents(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	page, size := listOpts(c)
+	branchID, branchIDs := scopedBranchFilter(c, "")
 	opts := repository.ListEventsOptions{
 		Page: page, PageSize: size,
 		Search:   c.Query("search"),
 		Status:   c.Query("status"),
 		Category: c.Query("category"),
 		Upcoming: c.Query("upcoming") == "true",
+		BranchID: branchID, BranchIDs: branchIDs,
 	}
 	list, total, err := h.Events.List(c.Request.Context(), opts)
 	if err != nil {
@@ -32,6 +35,7 @@ func (h *Handlers) ListEvents(c *gin.Context) {
 }
 
 func (h *Handlers) CreateEvent(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	uid, _ := c.Get(middleware.CtxUserID)
 	userID, _ := uid.(string)
 	var in usecase.CreateEventInput
@@ -39,6 +43,7 @@ func (h *Handlers) CreateEvent(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if !workplaceBranchAllowed(c, in.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot create events outside your branch scope"); return }
 	m, err := h.Events.Create(c.Request.Context(), userID, in)
 	if err != nil {
 		handleErr(c, err)
@@ -48,15 +53,21 @@ func (h *Handlers) CreateEvent(c *gin.Context) {
 }
 
 func (h *Handlers) GetEvent(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	m, err := h.Events.Get(c.Request.Context(), c.Param("id"))
 	if err != nil {
 		handleErr(c, err)
 		return
 	}
+	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this event"); return }
 	response.OK(c, m)
 }
 
 func (h *Handlers) UpdateEvent(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
+	current, err := h.Events.Get(c.Request.Context(), c.Param("id"))
+	if err != nil { handleErr(c, err); return }
+	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot update this event"); return }
 	var body struct {
 		usecase.CreateEventInput
 		Status string `json:"status"`
@@ -65,6 +76,7 @@ func (h *Handlers) UpdateEvent(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if body.CreateEventInput.BranchID != "" && !workplaceBranchAllowed(c, body.CreateEventInput.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot move events outside your branch scope"); return }
 	m, err := h.Events.Update(c.Request.Context(), c.Param("id"), body.CreateEventInput, body.Status)
 	if err != nil {
 		handleErr(c, err)
@@ -74,6 +86,10 @@ func (h *Handlers) UpdateEvent(c *gin.Context) {
 }
 
 func (h *Handlers) DeleteEvent(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
+	current, err := h.Events.Get(c.Request.Context(), c.Param("id"))
+	if err != nil { handleErr(c, err); return }
+	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot delete this event"); return }
 	if err := h.Events.Delete(c.Request.Context(), c.Param("id")); err != nil {
 		handleErr(c, err)
 		return
@@ -345,11 +361,14 @@ func (h *Handlers) GetTraining(c *gin.Context) {
 }
 
 func (h *Handlers) ListIncidents(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	page, size := listOpts(c)
+	branchID, branchIDs := scopedBranchFilter(c, "")
 	opts := repository.ListIncidentsOptions{
 		Page: page, PageSize: size,
 		Severity: c.Query("severity"),
 		Status:   c.Query("status"),
+		BranchID: branchID, BranchIDs: branchIDs,
 	}
 	list, total, err := h.Incidents.List(c.Request.Context(), opts)
 	if err != nil {
@@ -362,6 +381,7 @@ func (h *Handlers) ListIncidents(c *gin.Context) {
 }
 
 func (h *Handlers) CreateIncident(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	uid, _ := c.Get(middleware.CtxUserID)
 	userID, _ := uid.(string)
 	var in usecase.CreateIncidentInput
@@ -369,6 +389,7 @@ func (h *Handlers) CreateIncident(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if !workplaceBranchAllowed(c, in.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot report incidents outside your branch scope"); return }
 	m, err := h.Incidents.Create(c.Request.Context(), userID, in)
 	if err != nil {
 		handleErr(c, err)
@@ -378,11 +399,13 @@ func (h *Handlers) CreateIncident(c *gin.Context) {
 }
 
 func (h *Handlers) GetIncident(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	m, err := h.Incidents.Get(c.Request.Context(), c.Param("id"))
 	if err != nil {
 		handleErr(c, err)
 		return
 	}
+	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this incident"); return }
 	response.OK(c, m)
 }
 

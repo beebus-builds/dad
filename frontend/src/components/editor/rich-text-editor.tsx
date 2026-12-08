@@ -21,6 +21,26 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+type ToolButtonProps = {
+  onClick: () => void;
+  active: boolean;
+  children: React.ReactNode;
+};
+
+function ToolButton({ onClick, active, children }: ToolButtonProps) {
+  return (
+    <Button
+      type="button"
+      variant={active ? "default" : "ghost"}
+      size="icon"
+      className="h-8 w-8"
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  );
+}
+
 type RichTextEditorProps = {
   value: string;
   onChange: (html: string) => void;
@@ -54,35 +74,15 @@ export function RichTextEditor({
 
   if (!editor) return null;
 
-  const ToolBtn = ({
-    onClick,
-    active,
-    children,
-  }: {
-    onClick: () => void;
-    active: boolean;
-    children: React.ReactNode;
-  }) => (
-    <Button
-      type="button"
-      variant={active ? "default" : "ghost"}
-      size="icon"
-      className="h-8 w-8"
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  );
-
   return (
     <div className={cn("border-border/70 bg-card shadow-soft overflow-hidden rounded-2xl border")}>
       <div className="bg-muted/50 flex flex-wrap gap-1 border-b p-2">
-        <ToolBtn
+        <ToolButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           active={editor.isActive("bold")}
         >
           <Bold className="h-4 w-4" />
-        </ToolBtn>
+        </ToolButton>
         <ToolBtn
           onClick={() => editor.chain().focus().toggleItalic().run()}
           active={editor.isActive("italic")}

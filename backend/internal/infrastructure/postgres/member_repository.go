@@ -74,7 +74,13 @@ func (r *memberRepo) Update(ctx context.Context, id string, m *entity.Member) er
 }
 
 func (r *memberRepo) Delete(ctx context.Context, id string) error {
-	_, err := r.pool.Exec(ctx, `DELETE FROM members WHERE id=$1`, id)
+	// Members are soft-deleted so audit history and related records remain
+	// available while all normal member queries exclude deleted records.
+	_, err := r.pool.Exec(ctx, `
+		UPDATE members
+		SET deleted_at = NOW(), updated_at = NOW()
+		WHERE id = $1 AND deleted_at IS NULL
+	`, id)
 	return err
 }
 

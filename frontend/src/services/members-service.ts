@@ -5,6 +5,8 @@ export type MemberListParams = {
   page?: number;
   pageSize?: number;
   search?: string;
+  employer?: string;
+  occupation?: string;
   branchId?: string;
   status?: Member["status"];
   tier?: Member["tier"];

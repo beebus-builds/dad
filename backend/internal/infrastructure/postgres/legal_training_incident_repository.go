@@ -55,6 +55,13 @@ func (r *legalRepo) List(ctx context.Context, opts repository.ListLegalCasesOpti
 		args = append(args, opts.Status)
 		conds = append(conds, fmt.Sprintf("status=$%d", len(args)))
 	}
+	if opts.BranchID != "" {
+		args = append(args, opts.BranchID)
+		conds = append(conds, fmt.Sprintf("branch_id=$%d", len(args)))
+	} else if len(opts.BranchIDs) > 0 {
+		args = append(args, opts.BranchIDs)
+		conds = append(conds, fmt.Sprintf("branch_id::text = ANY($%d::text[])", len(args)))
+	}
 	where := "WHERE " + strings.Join(conds, " AND ")
 	var total int
 	if err := r.pool.QueryRow(ctx, "SELECT COUNT(*) FROM legal_cases "+where, args...).Scan(&total); err != nil {
@@ -120,6 +127,13 @@ func (r *trainingRepo) List(ctx context.Context, opts repository.ListTrainingsOp
 	if opts.Status != "" {
 		args = append(args, opts.Status)
 		conds = append(conds, fmt.Sprintf("status=$%d", len(args)))
+	}
+	if opts.BranchID != "" {
+		args = append(args, opts.BranchID)
+		conds = append(conds, fmt.Sprintf("branch_id=$%d", len(args)))
+	} else if len(opts.BranchIDs) > 0 {
+		args = append(args, opts.BranchIDs)
+		conds = append(conds, fmt.Sprintf("branch_id::text = ANY($%d::text[])", len(args)))
 	}
 	where := "WHERE " + strings.Join(conds, " AND ")
 	var total int

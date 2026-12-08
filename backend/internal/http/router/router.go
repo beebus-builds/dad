@@ -103,9 +103,9 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 		api.Group("/training").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermTrainingWrite)).
 			POST("", h.CreateTraining).DELETE("/:id", h.DeleteTraining)
 
-		api.Group("/incidents").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermIncidentsRead)).
+		api.Group("/incidents").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermIncidentsRead)).
 			GET("", h.ListIncidents).GET("/:id", h.GetIncident)
-		api.Group("/incidents").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermIncidentsWrite)).
+		api.Group("/incidents").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermIncidentsWrite)).
 			POST("", h.CreateIncident)
 
 		api.Group("/documents").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermDocumentsRead)).
@@ -130,9 +130,9 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 			GET("", h.BranchesList).GET("/:id", h.GetBranch).
 			POST("", h.CreateBranch).PATCH("/:id", h.UpdateBranch).DELETE("/:id", h.DeleteBranch)
 
-		api.Group("/events").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermEventsRead)).
+		api.Group("/events").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermEventsRead)).
 			GET("", h.ListEvents).GET("/:id", h.GetEvent)
-		api.Group("/events").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermEventsWrite)).
+		api.Group("/events").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermEventsWrite)).
 			POST("", h.CreateEvent).PATCH("/:id", h.UpdateEvent).DELETE("/:id", h.DeleteEvent)
 		
 		api.Group("/news").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermNewsRead)).

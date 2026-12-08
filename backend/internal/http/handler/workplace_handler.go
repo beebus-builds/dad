@@ -218,7 +218,7 @@ func (h *Handlers) AssignWorkplaceMember(c *gin.Context) {
 	tx,err:=h.DB.Begin(c.Request.Context());if err!=nil{response.Error(c,500,"INTERNAL","Could not assign member");return};defer tx.Rollback(c.Request.Context())
 	var memberBranch string
 	if err:=tx.QueryRow(c.Request.Context(),"SELECT branch_id FROM members WHERE id=$1 AND deleted_at IS NULL",c.Param("memberId")).Scan(&memberBranch);err!=nil{response.Error(c,404,"NOT_FOUND","Member not found");return}
-	if !workplaceBranchAllowed(c,memberBranch){response.Error(c,403,"FORBIDDEN","You cannot assign members outside your branch scope");return}
+	if memberBranch != branchID { response.Error(c,422,"VALIDATION","Member and workplace must belong to the same branch"); return }; if !workplaceBranchAllowed(c,memberBranch){response.Error(c,403,"FORBIDDEN","You cannot assign members outside your branch scope");return}
 	_,err=tx.Exec(c.Request.Context(),`UPDATE workplace_members SET is_primary=FALSE,updated_at=NOW() WHERE member_id=$1 AND ended_at IS NULL AND is_primary=TRUE`,c.Param("memberId"))
 	if err==nil { _,err=tx.Exec(c.Request.Context(),`INSERT INTO workplace_members(workplace_id,member_id,role,is_primary,started_at)
 		VALUES($1,$2,$3,TRUE,$4) ON CONFLICT (workplace_id,member_id) WHERE ended_at IS NULL
@@ -246,4 +246,50 @@ func itoa(n int) string {
 	var b [20]byte;i:=len(b)
 	for n>0{i--;b[i]=digits[n%10];n/=10}
 	return string(b[i:])
+}
+
+func (h *Handlers) ListWorkplaceBranches(c *gin.Context) {
+	branchID, branchIDs := scopedBranchFilter(c, "")
+	query := `SELECT id,name FROM branches WHERE deleted_at IS NULL AND is_active=TRUE
+		AND ($1 = '' OR id = $1::uuid)
+		AND (cardinality($2::uuid[]) = 0 OR id = ANY($2::uuid[]))
+		ORDER BY name`
+	rows, err := h.DB.Query(c.Request.Context(), query, branchID, branchIDs)
+	if err != nil { response.Error(c,500,"INTERNAL","Could not load branches"); return }
+	defer rows.Close()
+	type branchOption struct { ID string `json:"id"`; Name string `json:"name"` }
+	out:=make([]branchOption,0)
+	for rows.Next(){ var b branchOption; if err:=rows.Scan(&b.ID,&b.Name);err!=nil{response.Error(c,500,"INTERNAL","Could not read branches");return};out=append(out,b) }
+	response.OK(c,out)
+}
+
+func (h *Handlers) ListWorkplaceCandidates(c *gin.Context) {
+	branchID, err := h.getWorkplaceBranch(c,c.Param("id"))
+	if err != nil { response.Error(c,404,"NOT_FOUND","Workplace not found"); return }
+	if !workplaceBranchAllowed(c,branchID) { response.Error(c,403,"FORBIDDEN","You cannot access this workplace"); return }
+	search := strings.TrimSpace(c.Query("search"))
+	if len(search)<2 { response.OK(c,[]gin.H{}); return }
+	rows,err:=h.DB.Query(c.Request.Context(),`SELECT m.id,m.membership_number,m.full_name,m.phone
+		FROM members m
+		WHERE m.branch_id=$1 AND m.deleted_at IS NULL
+		AND (m.full_name ILIKE $2 OR m.membership_number ILIKE $2 OR m.phone ILIKE $2)
+		AND NOT EXISTS (SELECT 1 FROM workplace_members wm WHERE wm.member_id=m.id AND wm.ended_at IS NULL AND wm.is_primary=TRUE)
+		ORDER BY m.full_name LIMIT 20`,branchID,"%"+search+"%")
+	if err!=nil { response.Error(c,500,"INTERNAL","Could not search members"); return }
+	defer rows.Close()
+	type candidate struct { ID string `json:"id"`; MembershipNumber string `json:"membershipNumber"`; FullName string `json:"fullName"`; Phone string `json:"phone"` }
+	out:=make([]candidate,0)
+	for rows.Next(){var m candidate;if err:=rows.Scan(&m.ID,&m.MembershipNumber,&m.FullName,&m.Phone);err!=nil{response.Error(c,500,"INTERNAL","Could not read members");return};out=append(out,m)}
+	response.OK(c,out)
+}
+
+func (h *Handlers) RemoveWorkplaceMember(c *gin.Context) {
+	branchID,err:=h.getWorkplaceBranch(c,c.Param("id"))
+	if err!=nil { response.Error(c,404,"NOT_FOUND","Workplace not found"); return }
+	if !workplaceBranchAllowed(c,branchID) { response.Error(c,403,"FORBIDDEN","You cannot manage this workplace"); return }
+	tag,err:=h.DB.Exec(c.Request.Context(),`UPDATE workplace_members SET ended_at=CURRENT_DATE,is_primary=FALSE,updated_at=NOW()
+		WHERE workplace_id=$1 AND member_id=$2 AND ended_at IS NULL`,c.Param("id"),c.Param("memberId"))
+	if err!=nil { response.Error(c,500,"INTERNAL","Could not remove workplace member"); return }
+	if tag.RowsAffected()==0 { response.Error(c,404,"NOT_FOUND","Workplace assignment not found"); return }
+	response.NoContent(c)
 }

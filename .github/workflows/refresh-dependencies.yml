@@ -27,7 +27,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Apply non-breaking npm security updates
         working-directory: frontend
-        run: npm audit fix || true
+        run: |
+          npm audit fix || true
+          npm install --package-lock-only
       - name: Verify no high or critical npm advisories remain
         working-directory: frontend
         run: npm audit --audit-level=high

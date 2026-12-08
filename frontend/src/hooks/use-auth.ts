@@ -35,7 +35,6 @@ export function useVerifyEmail() {
   return useMutation({
     mutationFn: ({ userId, code }: { userId: string; code: string }) => authService.verifyEmail(userId, code),
     onSuccess: (result) => {
-      persistTokens(result.accessToken, result.refreshToken);
       setUser(result.user);
       toast.success("Email verified successfully");
       router.push("/dashboard");

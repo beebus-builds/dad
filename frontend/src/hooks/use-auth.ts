@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "@/lib/i18n-navigation";
 import { toast } from "sonner";
 import { authService, type LoginPayload, type RegisterPayload } from "@/services/auth-service";
-import { ApiError, persistTokens, clearTokens } from "@/lib/api-client";
+import { ApiError, clearTokens } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { QUERY_KEYS } from "@/lib/constants";
 
@@ -15,7 +15,6 @@ export function useLogin() {
   return useMutation({
     mutationFn: (payload: LoginPayload) => authService.login(payload),
     onSuccess: (result) => {
-      persistTokens(result.accessToken, result.refreshToken);
       setUser(result.user);
       toast.success(`Welcome back, ${result.user.fullName}`);
       router.push("/dashboard");

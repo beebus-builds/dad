@@ -14,12 +14,15 @@ type PublicEventRegistrationRepository interface {
 type MemberApplicationRepository interface {
 	Create(ctx context.Context, a *entity.MemberApplication) error
 	List(ctx context.Context, opts ListMemberApplicationsOptions) ([]entity.MemberApplication, int, error)
+	UpdateStatus(ctx context.Context, id, status, branchID string, branchIDs []string) (*entity.MemberApplication, error)
 }
 
 type ListMemberApplicationsOptions struct {
-	Page     int
-	PageSize int
-	Status   string
+	Page      int
+	PageSize  int
+	Status    string
+	BranchID  string
+	BranchIDs []string
 }
 
 type ContactRepository interface {

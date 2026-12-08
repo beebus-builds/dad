@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock3, Loader2, RefreshCw, X } from "lucide-react";
+import { Check, Clock3, Loader2, RefreshCw, X, UserRoundCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { PermissionGate } from "@/components/auth/permission-gate";
 import { PERMISSIONS } from "@/lib/rbac";
 import { memberApplicationsService, type MemberApplication } from "@/services/member-applications-service";
 import { ApiError } from "@/lib/api-client";
+import { branchService } from "@/services/branches-service";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const FILTERS = [
   { value: "", label: "सबै आवेदन" },
@@ -28,17 +30,23 @@ const statusLabel: Record<MemberApplication["status"], string> = {
 
 export default function MemberApplicationsPage() {
   const [status, setStatus] = useState("");
+  const [branchAssignments, setBranchAssignments] = useState<Record<string, string>>({});
+  const { data: branches = [] } = useQuery({ queryKey: ["application-approval-branches"], queryFn: () => branchService.list() });
   const queryClient = useQueryClient();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["member-applications", status],
     queryFn: () => memberApplicationsService.list({ page: 1, pageSize: 50, status: status || undefined }),
   });
   const review = useMutation({
-    mutationFn: ({ id, nextStatus }: { id: string; nextStatus: MemberApplication["status"] }) =>
-      memberApplicationsService.review(id, nextStatus),
-    onSuccess: (_, variables) => {
-      toast.success(variables.nextStatus === "APPROVED" ? "आवेदन स्वीकृत गरियो" : variables.nextStatus === "REJECTED" ? "आवेदन अस्वीकृत गरियो" : "आवेदन पुनः खोलियो");
+    mutationFn: (variables: { id: string; action: "APPROVE" | "REJECTED" | "PENDING"; branchId?: string }) =>
+      variables.action === "APPROVE"
+        ? memberApplicationsService.approve(variables.id, variables.branchId)
+        : memberApplicationsService.review(variables.id, variables.action),
+    onSuccess: (result, variables) => {
+      toast.success(variables.action === "APPROVE" ? `सदस्य सिर्जना भयो: ${result.membershipNumber}` : variables.action === "REJECTED" ? "आवेदन अस्वीकृत गरियो" : "आवेदन पुनः खोलियो");
       queryClient.invalidateQueries({ queryKey: ["member-applications"] });
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      queryClient.invalidateQueries({ queryKey: ["membership-dues"] });
     },
     onError: (error: ApiError) => toast.error(error.message || "आवेदन अद्यावधिक गर्न सकिएन"),
   });
@@ -83,14 +91,25 @@ export default function MemberApplicationsPage() {
                       {application.occupation && <p>पेशा: {application.occupation}</p>}
                       {application.employer && <p>रोजगारदाता: {application.employer}</p>}
                       <p>आवेदन मिति: {new Date(application.createdAt).toLocaleDateString("ne-NP")}</p>
+                      {application.memberId && <p className="font-medium text-success">सदस्य रेकर्ड सिर्जना भइसकेको छ</p>}
                     </div>
                     {application.notes && <p className="rounded-lg bg-muted p-3 text-sm">{application.notes}</p>}
                   </div>
                   <PermissionGate permission={PERMISSIONS.MEMBERS_WRITE} fallback={null}>
                     <div className="flex shrink-0 flex-wrap gap-2">
-                      {application.status !== "APPROVED" && <Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, nextStatus: "APPROVED" })}><Check className="mr-1 h-4 w-4" />स्वीकृत</Button>}
-                      {application.status !== "REJECTED" && <Button size="sm" variant="destructive" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, nextStatus: "REJECTED" })}><X className="mr-1 h-4 w-4" />अस्वीकृत</Button>}
-                      {application.status !== "PENDING" && <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, nextStatus: "PENDING" })}>पुनः खोल्नुहोस्</Button>}
+                      {application.status !== "APPROVED" && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {!application.branchId && (
+                            <Select value={branchAssignments[application.id] ?? ""} onValueChange={(value) => setBranchAssignments((current) => ({ ...current, [application.id]: value }))}>
+                              <SelectTrigger className="w-48"><SelectValue placeholder="शाखा छान्नुहोस्" /></SelectTrigger>
+                              <SelectContent>{branches.map((branch) => <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>)}</SelectContent>
+                            </Select>
+                          )}
+                          <Button size="sm" disabled={review.isPending || (!application.branchId && !branchAssignments[application.id])} onClick={() => review.mutate({ id: application.id, action: "APPROVE", branchId: application.branchId ?? branchAssignments[application.id] })}><UserRoundCheck className="mr-1 h-4 w-4" />सदस्य बनाउनुहोस्</Button>
+                        </div>
+                      )}
+                      {application.status !== "REJECTED" && <Button size="sm" variant="destructive" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "REJECTED" })}><X className="mr-1 h-4 w-4" />अस्वीकृत</Button>}
+                      {application.status !== "PENDING" && <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "PENDING" })}>पुनः खोल्नुहोस्</Button>}
                     </div>
                   </PermissionGate>
                 </CardContent>

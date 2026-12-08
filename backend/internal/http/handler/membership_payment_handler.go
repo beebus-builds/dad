@@ -12,6 +12,7 @@ import (
 
 type membershipPayment struct {
 	ID        string     `json:"id"`
+	ReceiptNumber string `json:"receiptNumber"`
 	MemberID  string     `json:"memberId"`
 	Amount    float64    `json:"amount"`
 	Currency  string     `json:"currency"`
@@ -36,7 +37,7 @@ func (h *Handlers) ListMembershipPayments(c *gin.Context) {
 		response.Error(c, http.StatusForbidden, "FORBIDDEN", "You cannot access this member")
 		return
 	}
-	rows, err := h.DB.Query(c.Request.Context(), `SELECT id,member_id,amount,currency,method,reference,status,paid_at,valid_from,valid_until,notes,created_at
+	rows, err := h.DB.Query(c.Request.Context(), `SELECT id,receipt_number,member_id,amount,currency,method,reference,status,paid_at,valid_from,valid_until,notes,created_at
 		FROM membership_payments WHERE member_id=$1 ORDER BY paid_at DESC,created_at DESC LIMIT 100`, memberID)
 	if err != nil {
 		response.Error(c, http.StatusInternalServerError, "INTERNAL", "Could not load membership payments")
@@ -46,7 +47,7 @@ func (h *Handlers) ListMembershipPayments(c *gin.Context) {
 	items := make([]membershipPayment, 0)
 	for rows.Next() {
 		var p membershipPayment
-		if err := rows.Scan(&p.ID,&p.MemberID,&p.Amount,&p.Currency,&p.Method,&p.Reference,&p.Status,&p.PaidAt,&p.ValidFrom,&p.ValidUntil,&p.Notes,&p.CreatedAt); err != nil {
+		if err := rows.Scan(&p.ID,&p.ReceiptNumber,&p.MemberID,&p.Amount,&p.Currency,&p.Method,&p.Reference,&p.Status,&p.PaidAt,&p.ValidFrom,&p.ValidUntil,&p.Notes,&p.CreatedAt); err != nil {
 			response.Error(c, http.StatusInternalServerError, "INTERNAL", "Could not read membership payments")
 			return
 		}
@@ -126,7 +127,7 @@ func (h *Handlers) CreateMembershipPayment(c *gin.Context) {
 	err=tx.QueryRow(ctx,`INSERT INTO membership_payments
 		(member_id,amount,currency,method,reference,status,paid_at,valid_from,valid_until,created_by,notes)
 		VALUES ($1,$2,$3,$4,NULLIF($5,''),'COMPLETED',$6,$7,$8,NULLIF($9,'')::uuid,NULLIF($10,''))
-		RETURNING id,member_id,amount,currency,method,reference,status,paid_at,valid_from,valid_until,notes,created_at`,
+		RETURNING id,receipt_number,member_id,amount,currency,method,reference,status,paid_at,valid_from,valid_until,notes,created_at`,
 		memberID,in.Amount,in.Currency,in.Method,strings.TrimSpace(in.Reference),paid,validFrom,validUntil,createdBy,strings.TrimSpace(in.Notes)).
 		Scan(&p.ID,&p.MemberID,&p.Amount,&p.Currency,&p.Method,&p.Reference,&p.Status,&p.PaidAt,&p.ValidFrom,&p.ValidUntil,&p.Notes,&p.CreatedAt)
 	if err!=nil { response.Error(c,500,"INTERNAL","Could not record membership payment"); return }

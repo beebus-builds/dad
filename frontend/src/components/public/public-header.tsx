@@ -38,9 +38,12 @@ export function PublicHeader() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpenPath, setSearchOpenPath] = useState<string | null>(null);
+  const routeKey = `${locale}:${pathname}`;
+  const searchOpen = searchOpenPath === routeKey;
   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = mobileMenuPath === routeKey;
   const [isScrolled, setIsScrolled] = useState(false);
 
   const { data: menuData } = useQuery({
@@ -57,11 +60,6 @@ export function PublicHeader() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  useEffect(() => {
-    setSearchOpen(false);
-    setMobileMenuOpen(false);
-  }, [pathname, locale]);
 
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
@@ -273,7 +271,7 @@ export function PublicHeader() {
                   variant="ghost"
                   size="icon"
                   className="h-9 w-9"
-                  onClick={() => setSearchOpen(false)}
+                  onClick={() => setSearchOpenPath(null)}
                   aria-label={tCommon("close")}
                 >
                   <X className="h-4 w-4" />
@@ -284,7 +282,7 @@ export function PublicHeader() {
                 variant="ghost"
                 size="icon"
                 className="h-10 w-10"
-                onClick={() => setSearchOpen(true)}
+                onClick={() => setSearchOpenPath(routeKey)}
                 aria-label={tCommon("search")}
               >
                 <Search className="h-4 w-4" />
@@ -300,7 +298,7 @@ export function PublicHeader() {
             variant="outline"
             size="icon"
             className="h-10 w-10"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => setMobileMenuPath(mobileMenuOpen ? null : routeKey)}
             aria-label={mobileMenuOpen ? tCommon("close") : tCommon("open")}
             aria-expanded={mobileMenuOpen}
           >
@@ -335,7 +333,7 @@ export function PublicHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => setMobileMenuPath(null)}
                 aria-label={tCommon("close")}
               >
                 <X className="h-6 w-6" />

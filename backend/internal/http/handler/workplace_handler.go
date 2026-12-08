@@ -284,8 +284,8 @@ func (h *Handlers) ListWorkplaceCandidates(c *gin.Context) {
 		FROM members m
 		WHERE m.branch_id=$1 AND m.deleted_at IS NULL
 		AND (m.full_name ILIKE $2 OR m.membership_number ILIKE $2 OR m.phone ILIKE $2)
-		AND NOT EXISTS (SELECT 1 FROM workplace_members wm WHERE wm.member_id=m.id AND wm.ended_at IS NULL AND wm.is_primary=TRUE)
-		ORDER BY m.full_name LIMIT 20`,branchID,"%"+search+"%")
+		AND NOT EXISTS (SELECT 1 FROM workplace_members wm WHERE wm.member_id=m.id AND wm.workplace_id=$3 AND wm.ended_at IS NULL)
+		ORDER BY m.full_name LIMIT 20`,branchID,"%"+search+"%",c.Param("id"))
 	if err!=nil { response.Error(c,500,"INTERNAL","Could not search members"); return }
 	defer rows.Close()
 	type candidate struct { ID string `json:"id"`; MembershipNumber string `json:"membershipNumber"`; FullName string `json:"fullName"`; Phone string `json:"phone"` }

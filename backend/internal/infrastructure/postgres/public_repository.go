@@ -77,7 +77,7 @@ func (r *memberAppRepo) List(ctx context.Context, opts repository.ListMemberAppl
 		return nil, 0, err
 	}
 	args = append(args, opts.PageSize, (opts.Page-1)*opts.PageSize)
-	q := fmt.Sprintf("SELECT id,full_name,email,phone,address,branch_id,occupation,employer,notes,status,created_at,updated_at FROM member_applications %s ORDER BY created_at DESC LIMIT $%d OFFSET $%d", where, len(args)-1, len(args))
+	q := fmt.Sprintf("SELECT id,full_name,email,phone,address,branch_id,occupation,employer,notes,status,member_id,created_at,updated_at FROM member_applications %s ORDER BY created_at DESC LIMIT $%d OFFSET $%d", where, len(args)-1, len(args))
 	rows, err := r.pool.Query(ctx, q, args...)
 	if err != nil {
 		return nil, 0, err
@@ -86,7 +86,7 @@ func (r *memberAppRepo) List(ctx context.Context, opts repository.ListMemberAppl
 	out := make([]entity.MemberApplication, 0, opts.PageSize)
 	for rows.Next() {
 		a := entity.MemberApplication{}
-		if err := rows.Scan(&a.ID, &a.FullName, &a.Email, &a.Phone, &a.Address, &a.BranchID, &a.Occupation, &a.Employer, &a.Notes, &a.Status, &a.CreatedAt, &a.UpdatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.FullName, &a.Email, &a.Phone, &a.Address, &a.BranchID, &a.Occupation, &a.Employer, &a.Notes, &a.Status, &a.MemberID, &a.CreatedAt, &a.UpdatedAt); err != nil {
 			return nil, 0, err
 		}
 		out = append(out, a)
@@ -146,10 +146,9 @@ func (r *memberAppRepo) Approve(ctx context.Context, id, requestedBranchID, bran
 		if !allowed { return nil, apperror.ErrForbidden }
 	}
 	// Serialize approvals sharing either identifier to prevent duplicate members on concurrent requests.
-	var lockKey int
-	if err := tx.QueryRow(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-phone:"+strings.TrimSpace(app.Phone)).Scan(&lockKey); err != nil { return nil, err }
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-phone:"+strings.TrimSpace(app.Phone)); err != nil { return nil, err }
 	if app.Email != nil && strings.TrimSpace(*app.Email) != "" {
-		if err := tx.QueryRow(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-email:"+strings.ToLower(strings.TrimSpace(*app.Email))).Scan(&lockKey); err != nil { return nil, err }
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-email:"+strings.ToLower(strings.TrimSpace(*app.Email))); err != nil { return nil, err }
 	}
 	var duplicate bool
 	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM members WHERE deleted_at IS NULL AND (phone=$1 OR ($2 <> '' AND lower(email)=lower($2))))`, strings.TrimSpace(app.Phone), emailValue(app.Email)).Scan(&duplicate); err != nil { return nil, err }

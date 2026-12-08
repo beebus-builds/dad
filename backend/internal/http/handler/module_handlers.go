@@ -260,11 +260,14 @@ func (h *Handlers) DonationsTotal(c *gin.Context) {
 }
 
 func (h *Handlers) ListLegal(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	page, size := listOpts(c)
+	branchID, branchIDs := scopedBranchFilter(c, "")
 	opts := repository.ListLegalCasesOptions{
 		Page: page, PageSize: size,
 		Type:   c.Query("type"),
 		Status: c.Query("status"),
+		BranchID: branchID, BranchIDs: branchIDs,
 	}
 	list, total, err := h.LegalCases.List(c.Request.Context(), opts)
 	if err != nil {
@@ -277,11 +280,14 @@ func (h *Handlers) ListLegal(c *gin.Context) {
 }
 
 func (h *Handlers) CreateLegal(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	var in usecase.CreateLegalInput
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if in.BranchID == "" { scopedBranchID, _ := scopedBranchFilter(c, ""); in.BranchID = scopedBranchID }
+	if !workplaceBranchAllowed(c, in.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot create legal cases outside your branch scope"); return }
 	m, err := h.LegalCases.Create(c.Request.Context(), in)
 	if err != nil {
 		handleErr(c, err)
@@ -291,15 +297,21 @@ func (h *Handlers) CreateLegal(c *gin.Context) {
 }
 
 func (h *Handlers) GetLegal(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	m, err := h.LegalCases.Get(c.Request.Context(), c.Param("id"))
 	if err != nil {
 		handleErr(c, err)
 		return
 	}
+	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this legal case"); return }
 	response.OK(c, m)
 }
 
 func (h *Handlers) UpdateLegal(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
+	current, err := h.LegalCases.Get(c.Request.Context(), c.Param("id"))
+	if err != nil { handleErr(c, err); return }
+	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot update this legal case"); return }
 	var in struct {
 		Status  string `json:"status"`
 		Advisor string `json:"assignedAdvisor"`
@@ -317,8 +329,10 @@ func (h *Handlers) UpdateLegal(c *gin.Context) {
 }
 
 func (h *Handlers) ListTrainings(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	page, size := listOpts(c)
-	opts := repository.ListTrainingsOptions{Page: page, PageSize: size, Status: c.Query("status")}
+	branchID, branchIDs := scopedBranchFilter(c, "")
+	opts := repository.ListTrainingsOptions{Page: page, PageSize: size, Status: c.Query("status"), BranchID: branchID, BranchIDs: branchIDs}
 	list, total, err := h.Training.List(c.Request.Context(), opts)
 	if err != nil {
 		handleErr(c, err)
@@ -330,6 +344,7 @@ func (h *Handlers) ListTrainings(c *gin.Context) {
 }
 
 func (h *Handlers) CreateTraining(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	uid, _ := c.Get(middleware.CtxUserID)
 	userID, _ := uid.(string)
 	var in usecase.CreateTrainingInput
@@ -337,6 +352,8 @@ func (h *Handlers) CreateTraining(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
+	if in.BranchID == "" { scopedBranchID, _ := scopedBranchFilter(c, ""); in.BranchID = scopedBranchID }
+	if !workplaceBranchAllowed(c, in.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot create training outside your branch scope"); return }
 	m, err := h.Training.Create(c.Request.Context(), userID, in)
 	if err != nil {
 		handleErr(c, err)
@@ -346,6 +363,10 @@ func (h *Handlers) CreateTraining(c *gin.Context) {
 }
 
 func (h *Handlers) DeleteTraining(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
+	current, err := h.Training.Get(c.Request.Context(), c.Param("id"))
+	if err != nil { handleErr(c, err); return }
+	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot delete this training"); return }
 	if err := h.Training.Delete(c.Request.Context(), c.Param("id")); err != nil {
 		handleErr(c, err)
 		return
@@ -354,11 +375,13 @@ func (h *Handlers) DeleteTraining(c *gin.Context) {
 }
 
 func (h *Handlers) GetTraining(c *gin.Context) {
+	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	m, err := h.Training.Get(c.Request.Context(), c.Param("id"))
 	if err != nil {
 		handleErr(c, err)
 		return
 	}
+	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this training"); return }
 	response.OK(c, m)
 }
 

@@ -60,6 +60,13 @@ func (r *memberAppRepo) List(ctx context.Context, opts repository.ListMemberAppl
 		args = append(args, opts.Status)
 		conds = append(conds, fmt.Sprintf("status=$%d", len(args)))
 	}
+	if opts.BranchID != "" {
+		args = append(args, opts.BranchID)
+		conds = append(conds, fmt.Sprintf("branch_id=$%d", len(args)))
+	} else if len(opts.BranchIDs) > 0 {
+		args = append(args, opts.BranchIDs)
+		conds = append(conds, fmt.Sprintf("branch_id = ANY($%d::uuid[])", len(args)))
+	}
 	where := "WHERE " + strings.Join(conds, " AND ")
 	var total int
 	if err := r.pool.QueryRow(ctx, "SELECT COUNT(*) FROM member_applications "+where, args...).Scan(&total); err != nil {
@@ -81,6 +88,27 @@ func (r *memberAppRepo) List(ctx context.Context, opts repository.ListMemberAppl
 		out = append(out, a)
 	}
 	return out, total, nil
+}
+
+func (r *memberAppRepo) UpdateStatus(ctx context.Context, id, status, branchID string, branchIDs []string) (*entity.MemberApplication, error) {
+	args := []any{status, id}
+	scope := ""
+	if branchID != "" {
+		args = append(args, branchID)
+		scope = fmt.Sprintf(" AND branch_id=$%d", len(args))
+	} else if len(branchIDs) > 0 {
+		args = append(args, branchIDs)
+		scope = fmt.Sprintf(" AND branch_id = ANY($%d::uuid[])", len(args))
+	}
+	q := `UPDATE member_applications SET status=$1, updated_at=NOW()
+		WHERE id=$2` + scope + `
+		RETURNING id,full_name,email,phone,address,branch_id,occupation,employer,notes,status,created_at,updated_at`
+	a := &entity.MemberApplication{}
+	err := r.pool.QueryRow(ctx, q, args...).Scan(&a.ID, &a.FullName, &a.Email, &a.Phone, &a.Address, &a.BranchID, &a.Occupation, &a.Employer, &a.Notes, &a.Status, &a.CreatedAt, &a.UpdatedAt)
+	if err != nil {
+		return nil, err
+	}
+	return a, nil
 }
 
 type contactRepo struct{ pool *pgxpool.Pool }

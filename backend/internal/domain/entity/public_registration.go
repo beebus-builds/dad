@@ -23,6 +23,7 @@ type MemberApplication struct {
 	Employer   *string    `json:"employer,omitempty" db:"employer"`
 	Notes      *string    `json:"notes,omitempty" db:"notes"`
 	Status     string     `json:"status" db:"status"`
+	MemberID   *string    `json:"memberId,omitempty" db:"member_id"`
 	CreatedAt  time.Time  `json:"createdAt" db:"created_at"`
 	UpdatedAt  time.Time  `json:"updatedAt" db:"updated_at"`
 }

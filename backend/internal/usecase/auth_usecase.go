@@ -71,8 +71,8 @@ type RegisterInput struct {
 
 type AuthResult struct {
 	User         *entity.User `json:"user"`
-	AccessToken  string       `json:"accessToken"`
-	RefreshToken string       `json:"refreshToken"`
+	AccessToken  string       `json:"-"`
+	RefreshToken string       `json:"-"`
 }
 
 type RegisterResult struct {

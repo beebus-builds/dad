@@ -15,6 +15,7 @@ import (
 	"github.com/shramjagaran/cms-backend/internal/http/router"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/cache"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/db"
+	"github.com/shramjagaran/cms-backend/internal/infrastructure/migrator"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/postgres"
 	"github.com/shramjagaran/cms-backend/internal/infrastructure/storage"
 	"github.com/shramjagaran/cms-backend/internal/scheduler"

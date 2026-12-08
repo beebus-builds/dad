@@ -18,6 +18,8 @@ type ListLegalCasesOptions struct {
 	PageSize int
 	Type     string
 	Status   string
+	BranchID string
+	BranchIDs []string
 }
 
 type IncidentRepository interface {

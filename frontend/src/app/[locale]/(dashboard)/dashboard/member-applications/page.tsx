@@ -12,6 +12,7 @@ import { PermissionGate } from "@/components/auth/permission-gate";
 import { PERMISSIONS } from "@/lib/rbac";
 import { memberApplicationsService, type MemberApplication } from "@/services/member-applications-service";
 import { ApiError } from "@/lib/api-client";
+import { Link } from "@/lib/i18n-navigation";
 import { branchService } from "@/services/branches-service";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -105,7 +106,7 @@ export default function MemberApplicationsPage() {
                   </div>
                   <PermissionGate permission={PERMISSIONS.MEMBERS_WRITE} fallback={null}>
                     <div className="flex shrink-0 flex-wrap gap-2">
-                      {application.status !== "APPROVED" && (
+                      {(application.status === "PENDING" || (application.status === "APPROVED" && !application.memberId)) && (
                         <div className="flex flex-wrap items-center gap-2">
                           {!application.branchId && (
                             <Select value={branchAssignments[application.id] ?? ""} onValueChange={(value) => setBranchAssignments((current) => ({ ...current, [application.id]: value }))}>
@@ -116,7 +117,8 @@ export default function MemberApplicationsPage() {
                           <Button size="sm" disabled={review.isPending || (!application.branchId && !branchAssignments[application.id])} onClick={() => review.mutate({ id: application.id, action: "APPROVE", branchId: application.branchId ?? branchAssignments[application.id] })}><UserRoundCheck className="mr-1 h-4 w-4" />सदस्य बनाउनुहोस्</Button>
                         </div>
                       )}
-                      {application.status !== "REJECTED" && <Button size="sm" variant="destructive" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "REJECTED" })}><X className="mr-1 h-4 w-4" />अस्वीकृत</Button>}
+                      {application.status === "PENDING" && <Button size="sm" variant="destructive" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "REJECTED" })}><X className="mr-1 h-4 w-4" />अस्वीकृत</Button>}
+                      {application.memberId && <Button size="sm" variant="outline" asChild><Link href={`/dashboard/members/${application.memberId}`}>सदस्य प्रोफाइल</Link></Button>}
                       {application.status === "REJECTED" && <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: application.id, action: "PENDING" })}>पुनः खोल्नुहोस्</Button>}
                     </div>
                   </PermissionGate>

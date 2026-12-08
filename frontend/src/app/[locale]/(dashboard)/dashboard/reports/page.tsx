@@ -29,6 +29,44 @@ export default function ReportsPage() {
     queryFn: () => reportsService.branchBreakdown(),
   });
 
+
+  function exportReportCSV() {
+    if (!data) return;
+    const rows: (string | number)[][] = [
+      ["Shram Jagaran — Report Summary"],
+      ["Metric", "Value"],
+      ["Total members", data.totalMembers],
+      ["Active members", data.activeMembers],
+      ["Open complaints", data.openComplaints],
+      ["Resolved complaints", data.resolvedComplaints],
+      ["Upcoming events", data.upcomingEvents],
+      ["Active legal cases", data.activeLegalCases],
+      ["Total donations (NPR)", data.totalDonations],
+      [],
+      ["Monthly activity"],
+      ["Month", "New members", "Complaints"],
+      ...data.monthlyGrowth.map((item) => [item.month, item.members, item.complaints]),
+      [],
+      ["Branch performance"],
+      ["Branch", "Members", "Complaints"],
+      ...(branchData ?? []).map((item) => [item.branchName, item.members, item.complaints]),
+    ];
+    const csv = rows.map((row) => row.map((value) => {
+      let cell = String(value ?? "");
+      if (typeof value === "string" && /^[=+\-@]/.test(cell)) cell = "'" + cell;
+      return '"' + cell.replaceAll('"', '""') + '"';
+    }).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "shram-jagaran-report-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <PermissionGate permission={PERMISSIONS.REPORTS_VIEW}>
       <div className="space-y-6">

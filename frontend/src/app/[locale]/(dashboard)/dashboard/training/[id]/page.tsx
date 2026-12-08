@@ -44,12 +44,12 @@ export default function TrainingDetailPage({
   const t = useTranslations("trainingAdmin.detail");
   const tCommon = useTranslations("common");
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["training", { pageSize: 200 }],
-    queryFn: () => trainingService.list({ page: 1, pageSize: 200 }),
+    queryKey: ["training", id],
+    queryFn: () => trainingService.detail(id),
     enabled: Boolean(id),
   });
 
-  const program = data?.data.find((p) => p.id === id) ?? null;
+  const program = data ?? null;
 
   if (isLoading) {
     return (

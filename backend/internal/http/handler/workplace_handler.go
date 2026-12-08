@@ -227,6 +227,8 @@ func (h *Handlers) AssignWorkplaceMember(c *gin.Context) {
 		VALUES($1,$2,$3,TRUE,$4) ON CONFLICT (workplace_id,member_id) WHERE ended_at IS NULL
 		DO UPDATE SET role=EXCLUDED.role,is_primary=TRUE,started_at=COALESCE(EXCLUDED.started_at,workplace_members.started_at),updated_at=NOW()`,c.Param("id"),c.Param("memberId"),in.Role,startedAt) }
 	if err!=nil{response.Error(c,500,"INTERNAL","Could not assign member");return}
+	_,err=tx.Exec(c.Request.Context(),`UPDATE members SET employer=(SELECT name FROM workplaces WHERE id=$1),updated_at=NOW() WHERE id=$2`,c.Param("id"),c.Param("memberId"))
+	if err!=nil{response.Error(c,500,"INTERNAL","Could not update member employer");return}
 	if err=tx.Commit(c.Request.Context());err!=nil{response.Error(c,500,"INTERNAL","Could not save member assignment");return}
 	response.OK(c,gin.H{"message":"Member assigned to workplace","role":in.Role})
 }
@@ -300,5 +302,8 @@ func (h *Handlers) RemoveWorkplaceMember(c *gin.Context) {
 		WHERE workplace_id=$1 AND member_id=$2 AND ended_at IS NULL`,c.Param("id"),c.Param("memberId"))
 	if err!=nil { response.Error(c,500,"INTERNAL","Could not remove workplace member"); return }
 	if tag.RowsAffected()==0 { response.Error(c,404,"NOT_FOUND","Workplace assignment not found"); return }
+	_,err=h.DB.Exec(c.Request.Context(),`UPDATE members SET employer=NULL,updated_at=NOW()
+		WHERE id=$1 AND lower(btrim(COALESCE(employer,''))) = lower(btrim((SELECT name FROM workplaces WHERE id=$2)))`,c.Param("memberId"),c.Param("id"))
+	if err!=nil { response.Error(c,500,"INTERNAL","Could not update member employer"); return }
 	response.NoContent(c)
 }

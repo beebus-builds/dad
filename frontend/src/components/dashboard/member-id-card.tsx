@@ -81,7 +81,7 @@ export function MemberIdCard({ member }: Props) {
         </Button>
       </div>
 
-      <div className="relative mx-auto aspect-[1.586] w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-700 bg-[#101d36] p-5 text-white shadow-xl sm:p-7">
+      <div className="relative mx-auto min-h-[245px] w-full max-w-2xl overflow-hidden rounded-2xl sm:aspect-[1.586] sm:min-h-0 border border-slate-700 bg-[#101d36] p-5 text-white shadow-xl sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[28px] border-white/[0.045]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-12 h-64 w-64 rounded-full border-[32px] border-rose-500/[0.12]" />
 

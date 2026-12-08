@@ -2,6 +2,7 @@ import { api, type ApiResponse } from "@/lib/api-client";
 
 export type MembershipPayment = {
   id: string;
+  receiptNumber: string;
   memberId: string;
   amount: number;
   currency: string;

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CreditCard, Loader2, Plus, ReceiptText } from "lucide-react";
+import { CreditCard, Loader2, Plus, Printer, ReceiptText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PermissionGate } from "@/components/auth/permission-gate";
 import { PERMISSIONS } from "@/lib/rbac";
@@ -16,7 +16,7 @@ import { ApiError } from "@/lib/api-client";
 
 const METHODS = ["CASH", "BANK_TRANSFER", "ESEWA", "KHALTI", "CARD", "CHEQUE", "OTHER"];
 
-export function MembershipPayments({ memberId }: { memberId: string }) {
+export function MembershipPayments({ memberId, memberName, membershipNumber }: { memberId: string; memberName: string; membershipNumber: string }) {
   const queryClient = useQueryClient();
   const { currency, date } = useLocaleFormat();
   const [open, setOpen] = useState(false);
@@ -49,6 +49,28 @@ export function MembershipPayments({ memberId }: { memberId: string }) {
     },
     onError: (error: ApiError) => toast.error(error.message || "Could not record payment"),
   });
+
+
+  function printReceipt(payment: (typeof data)[number]) {
+    const escapeHTML = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    const popup = window.open("", "_blank", "width=720,height=820");
+    if (!popup) { toast.error("Allow pop-ups to print the receipt"); return; }
+    const rows = [
+      ["Receipt number", payment.receiptNumber],
+      ["Member", memberName],
+      ["Membership number", membershipNumber],
+      ["Amount", currency(payment.amount, payment.currency)],
+      ["Payment method", payment.method.replaceAll("_", " ")],
+      ["Payment date", date(payment.paidAt)],
+      ["Transaction reference", payment.reference || "—"],
+      ["Membership valid from", payment.validFrom ? date(payment.validFrom) : "—"],
+      ["Membership valid until", payment.validUntil ? date(payment.validUntil) : "—"],
+      ["Status", payment.status],
+    ];
+    const body = rows.map(([label, value]) => '<div class="row"><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(value) + '</strong></div>').join("");
+    popup.document.write('<!doctype html><html><head><title>Membership receipt</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;color:#111;padding:40px;max-width:680px;margin:auto}.brand{text-align:center;border-bottom:2px solid #222;padding-bottom:20px;margin-bottom:24px}.brand h1{font-size:24px;margin:0 0 6px}.brand p{margin:0;color:#555}.row{display:flex;justify-content:space-between;gap:24px;padding:12px 0;border-bottom:1px solid #ddd}.row strong{text-align:right}.footer{margin-top:28px;text-align:center;color:#555;font-size:12px}@media print{body{padding:0}}</style></head><body><header class="brand"><h1>Shram Jagaran</h1><p>Membership payment receipt</p></header><main>' + body + '</main><p class="footer">This is a computer-generated receipt.</p><script>window.onload=function(){window.print();};</script></body></html>');
+    popup.document.close();
+  }
 
   function submit() {
     const numericAmount = Number(amount);
@@ -139,6 +161,7 @@ export function MembershipPayments({ memberId }: { memberId: string }) {
                   {payment.validUntil && <p className="text-xs text-muted-foreground">Membership renewed through {date(payment.validUntil)}</p>}
                   {payment.notes && <p className="text-xs text-muted-foreground">{payment.notes}</p>}
                 </div>
+                <Button size="sm" variant="outline" onClick={() => printReceipt(payment)}><Printer className="mr-1 h-4 w-4" /> Receipt</Button>
               </div>
             ))}
           </div>

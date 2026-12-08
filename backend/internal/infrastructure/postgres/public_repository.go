@@ -132,7 +132,7 @@ func (r *memberAppRepo) Approve(ctx context.Context, id, requestedBranchID, bran
 		if err := tx.Commit(ctx); err != nil { return nil, err }
 		return m, nil
 	}
-	if app.Status != "PENDING" { return nil, apperror.New(409, "INVALID_STATE", "Only pending applications can be approved") }
+	if app.Status != "PENDING" && !(app.Status == "APPROVED" && app.MemberID == nil) { return nil, apperror.New(409, "INVALID_STATE", "Only pending applications can be approved") }
 	if app.BranchID == nil || strings.TrimSpace(*app.BranchID) == "" {
 		if strings.TrimSpace(requestedBranchID) == "" { return nil, apperror.New(422, "BRANCH_REQUIRED", "Select a branch before approving this application") }
 		app.BranchID = &requestedBranchID
@@ -146,9 +146,10 @@ func (r *memberAppRepo) Approve(ctx context.Context, id, requestedBranchID, bran
 		if !allowed { return nil, apperror.ErrForbidden }
 	}
 	// Serialize approvals sharing either identifier to prevent duplicate members on concurrent requests.
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-phone:"+strings.TrimSpace(app.Phone)); err != nil { return nil, err }
+	var lockKey int
+	if err := tx.QueryRow(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-phone:"+strings.TrimSpace(app.Phone)).Scan(&lockKey); err != nil { return nil, err }
 	if app.Email != nil && strings.TrimSpace(*app.Email) != "" {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-email:"+strings.ToLower(strings.TrimSpace(*app.Email))); err != nil { return nil, err }
+		if err := tx.QueryRow(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "member-email:"+strings.ToLower(strings.TrimSpace(*app.Email))).Scan(&lockKey); err != nil { return nil, err }
 	}
 	var duplicate bool
 	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM members WHERE deleted_at IS NULL AND (phone=$1 OR ($2 <> '' AND lower(email)=lower($2))))`, strings.TrimSpace(app.Phone), emailValue(app.Email)).Scan(&duplicate); err != nil { return nil, err }

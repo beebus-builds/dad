@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link } from "@/lib/i18n-navigation";
@@ -31,21 +32,12 @@ export default function SearchPage() {
   const router = useRouter();
   const q = searchParams.get("q") || "";
   const [query, setQuery] = useState(q);
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!q) {
-      setResults([]);
-      return;
-    }
-    setLoading(true);
-    publicService
-      .search(q)
-      .then(setResults)
-      .catch(() => setResults([]))
-      .finally(() => setLoading(false));
-  }, [q]);
+  const { data: results = [], isLoading: loading } = useQuery({
+    queryKey: ["public-search", q],
+    queryFn: () => publicService.search(q),
+    enabled: Boolean(q.trim()),
+    retry: false,
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,5 +1,4 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
-import Cookies from "js-cookie";
 import { env } from "@/lib/env";
 
 export class ApiError extends Error {
@@ -18,27 +17,12 @@ export class ApiError extends Error {
 
 type RetryableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-function cookieOpts(days: number): Cookies.CookieAttributes {
-  return {
-    sameSite: "lax",
-    expires: days,
-    // js-cookie cannot set HttpOnly (server-only); mark Secure on HTTPS
-    // so tokens are never sent over plaintext. Real HttpOnly cookies
-    // should be set by the backend on login responses.
-    secure:
-      typeof window !== "undefined" &&
-      window.location.protocol === "https:",
-  };
-}
-
-export function persistTokens(access: string, refresh: string) {
-  Cookies.set(env.authCookieName, access, cookieOpts(1));
-  Cookies.set(env.authRefreshCookie, refresh, cookieOpts(7));
-}
-
+// Auth tokens are stored only in backend-set HttpOnly cookies.
+// Remove legacy JavaScript-readable cookies during the transition.
 export function clearTokens() {
-  Cookies.remove(env.authCookieName);
-  Cookies.remove(env.authRefreshCookie);
+  if (typeof document === "undefined") return;
+  document.cookie = `${env.authCookieName}=; Max-Age=0; Path=/; SameSite=Lax`;
+  document.cookie = `${env.authRefreshCookie}=; Max-Age=0; Path=/; SameSite=Lax`;
 }
 
 function createApiClient(): AxiosInstance {
@@ -53,10 +37,6 @@ function createApiClient(): AxiosInstance {
   });
 
   instance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-    const token = typeof window !== "undefined" ? Cookies.get(env.authCookieName) : undefined;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
     // Correlate frontend requests with backend logs.
     if (typeof window !== "undefined" && !config.headers["X-Request-ID"]) {
       config.headers["X-Request-ID"] =
@@ -77,22 +57,19 @@ function createApiClient(): AxiosInstance {
       if (status === 401 && typeof window !== "undefined" && original && !original._retry && !isAuthCall) {
         original._retry = true;
         try {
-          const refreshToken = Cookies.get(env.authRefreshCookie);
-          const res = await axios.post(
+          await axios.post(
             `${env.apiUrl}/auth/refresh`,
-            refreshToken ? { refreshToken } : {},
+            {},
             { timeout: env.apiTimeout, withCredentials: true },
           );
-          const { accessToken, refreshToken: nextRefresh } = res.data?.data ?? res.data ?? {};
-          if (accessToken) {
-            persistTokens(accessToken, nextRefresh ?? refreshToken ?? "");
-            original.headers.Authorization = `Bearer ${accessToken}`;
-            return instance(original);
-          }
+          // The API rotates HttpOnly cookies in the response. The browser
+          // attaches the new access cookie automatically on this retry.
+          return instance(original);
         } catch {
           // Refresh failed — fall through to logout below.
         }
         clearTokens();
+        await axios.post(`${env.apiUrl}/auth/logout`, {}, { withCredentials: true }).catch(() => undefined);
         if (!window.location.pathname.includes("/login")) {
           window.location.href = "/login";
         }

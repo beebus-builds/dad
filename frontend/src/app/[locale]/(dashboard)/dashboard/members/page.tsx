@@ -51,6 +51,8 @@ export default function MembersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | Member["status"]>("");
   const [tagFilter, setTagFilter] = useState("");
+  const [employerFilter, setEmployerFilter] = useState("");
+  const [occupationFilter, setOccupationFilter] = useState("");
   const [page, setPage] = useState(1);
   const [importOpen, setImportOpen] = useState(false);
   const [importResult, setImportResult] = useState<{ imported: number; skipped: number; errors?: string[] } | null>(null);
@@ -61,6 +63,8 @@ export default function MembersPage() {
     page,
     pageSize: PAGE_SIZE,
     search: search || undefined,
+    employer: employerFilter || undefined,
+    occupation: occupationFilter || undefined,
     status: statusFilter || undefined,
     tag: tagFilter || undefined,
   };
@@ -283,6 +287,26 @@ export default function MembersPage() {
                 }}
                 placeholder={t("list.filterByTag")}
                 className="sm:w-40"
+              />
+              <Input
+                value={employerFilter}
+                onChange={(e) => {
+                  setEmployerFilter(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("list.filterByEmployer")}
+                aria-label={t("list.filterByEmployer")}
+                className="sm:w-44"
+              />
+              <Input
+                value={occupationFilter}
+                onChange={(e) => {
+                  setOccupationFilter(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("list.filterByOccupation")}
+                aria-label={t("list.filterByOccupation")}
+                className="sm:w-44"
               />
               <Button variant="outline" size="icon" aria-label={t("list.moreFilters")}>
                 <Filter className="h-4 w-4" />

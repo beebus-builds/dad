@@ -92,15 +92,15 @@ func New(cfg *config.Config, h *handler.Handlers, jm *jwt.Manager, auditRepo rep
 		api.Group("/payments").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermDonationsWrite)).
 			POST("", h.CreateDonation)
 
-		api.Group("/legal-cases").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermLegalRead)).
+		api.Group("/legal-cases").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermLegalRead)).
 			GET("", h.ListLegal).GET("/:id", h.GetLegal)
-		api.Group("/legal-cases").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermLegalWrite)).
+		api.Group("/legal-cases").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermLegalWrite)).
 			POST("", h.CreateLegal).PATCH("/:id", h.UpdateLegal)
 
 		// Frontend's training-service.ts calls "/training" (singular), not "/trainings".
-		api.Group("/training").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermTrainingRead)).
+		api.Group("/training").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermTrainingRead)).
 			GET("", h.ListTrainings).GET("/:id", h.GetTraining)
-		api.Group("/training").Use(middleware.Auth(jm), middleware.RequirePerm(rbac.PermTrainingWrite)).
+		api.Group("/training").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermTrainingWrite)).
 			POST("", h.CreateTraining).DELETE("/:id", h.DeleteTraining)
 
 		api.Group("/incidents").Use(middleware.Auth(jm), middleware.BranchScope(scopeResolver), middleware.RequirePerm(rbac.PermIncidentsRead)).

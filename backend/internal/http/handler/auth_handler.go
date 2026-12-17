@@ -72,8 +72,11 @@ func (h *Handlers) ResendOTP(c *gin.Context) {
 }
 
 func (h *Handlers) Logout(c *gin.Context) {
-	c.SetCookie("sj_token", "", -1, "/", "", false, true)
-	c.SetCookie("sj_refresh", "", -1, "/", "", false, true)
+	// The deletion cookie must carry Secure when the stored cookies do,
+	// otherwise browsers refuse to overwrite/clear them.
+	secure := cookieSecure(c)
+	c.SetCookie("sj_token", "", -1, "/", "", secure, true)
+	c.SetCookie("sj_refresh", "", -1, "/", "", secure, true)
 	response.OK(c, gin.H{"message": "logged out"})
 }
 
@@ -224,16 +227,29 @@ func (h *Handlers) ListAuditLogs(c *gin.Context) {
 }
 
 func setAuthCookies(c *gin.Context, access, refresh string) {
-	// Behind Render / any TLS-terminating LB, Request.TLS is nil on the
-	// app side — trust X-Forwarded-Proto, plus explicit opt-in via
-	// COOKIE_SECURE=true or APP_ENV=production.
-	secure := c.Request.TLS != nil ||
+	secure := cookieSecure(c)
+	// The frontend (Vercel) and API (Render) live on different sites, so
+	// browsers only attach cookies to cross-site requests when SameSite=None,
+	// which requires the Secure flag. Local development (same-site localhost
+	// over plain HTTP) stays on Lax.
+	samesite := http.SameSiteLaxMode
+	if secure {
+		samesite = http.SameSiteNoneMode
+	}
+	c.SetSameSite(samesite)
+	c.SetCookie("sj_token", access, 900, "/", "", secure, true)
+	c.SetCookie("sj_refresh", refresh, 604800, "/", "", secure, true)
+}
+
+// cookieSecure reports whether auth cookies should carry the Secure flag.
+// Behind Render / any TLS-terminating LB, Request.TLS is nil on the
+// app side — trust X-Forwarded-Proto, plus explicit opt-in via
+// COOKIE_SECURE=true or APP_ENV=production.
+func cookieSecure(c *gin.Context) bool {
+	return c.Request.TLS != nil ||
 		c.GetHeader("X-Forwarded-Proto") == "https" ||
 		os.Getenv("COOKIE_SECURE") == "true" ||
 		os.Getenv("APP_ENV") == "production"
-	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("sj_token", access, 900, "/", "", secure, true)
-	c.SetCookie("sj_refresh", refresh, 604800, "/", "", secure, true)
 }
 
 func handleErr(c *gin.Context, err error) {

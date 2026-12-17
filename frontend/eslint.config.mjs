@@ -11,7 +11,14 @@ const config = [
     },
   },
   {
-    ignores: [".next/**", "node_modules/**", "out/**", "coverage/**", "playwright-report/**"],
+    ignores: [
+      ".next/**",
+      ".next-junk/**",
+      "node_modules/**",
+      "out/**",
+      "coverage/**",
+      "playwright-report/**",
+    ],
   },
 ];
 

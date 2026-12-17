@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function DynamicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/pages/${slug}`, {
+  // NEXT_PUBLIC_API_URL already includes the /api/v1 prefix — do not repeat it.
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/public/pages/${slug}`, {
     next: { revalidate: 60 },
   });
 

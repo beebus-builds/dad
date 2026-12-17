@@ -262,6 +262,16 @@ func workplaceScopeValid(c *gin.Context) bool {
 	}
 }
 
+// branchIDOf dereferences a nullable entity branch ID. A nil branch means the
+// record is national (not tied to any branch); it maps to "" so scoped roles
+// are denied access, mirroring list queries that never match NULL branch_id.
+func branchIDOf(id *string) string {
+	if id == nil {
+		return ""
+	}
+	return *id
+}
+
 func workplaceBranchAllowed(c *gin.Context, branchID string) bool {
 	if !workplaceScopeValid(c) { return false }
 	if scoped,ok:=c.Get(middleware.CtxScopeBranchID);ok { if id,ok:=scoped.(string);ok && id!="" { return id==branchID } }

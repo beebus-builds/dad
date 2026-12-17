@@ -4,21 +4,24 @@ services:
   - type: web
     name: shram-jagaran-api
     runtime: go
-    repo: https://github.com/YOUR_ORG/dad_website
+    repo: https://github.com/beebus-builds/dad
     branch: main
     rootDir: backend
-    buildCommand: go build -o bin/server ./cmd/api
+    buildCommand: go mod download && go build -trimpath -ldflags="-s -w" -o bin/server ./cmd/api
     startCommand: ./bin/server
-    healthCheckPath: /ready
+    # Shallow liveness probe for the deploy gate; /ready (DB ping) is for monitoring.
+    healthCheckPath: /health
     envVars:
       - key: APP_ENV
         value: production
+      # Render proxies traffic to the PORT env var (default 10000); the API
+      # reads HTTP_PORT, so keep them in sync.
       - key: HTTP_PORT
-        value: "8080"
+        value: "10000"
       - key: FRONTEND_URL
-        sync: false # set to your Vercel URL, e.g. https://your-app.vercel.app
+        value: https://shram-jagaran.vercel.app
       - key: CORS_ORIGINS
-        sync: false # same as FRONTEND_URL
+        value: https://shram-jagaran.vercel.app
       - key: COOKIE_SECURE
         value: "true"
       - key: TRUSTED_PROXIES
@@ -27,6 +30,8 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: ADMIN_EMAIL
+        value: admin@shramjagaran.np
       - key: ADMIN_PASSWORD
         sync: false # required: boot refuses default in production
       - key: JWT_ACCESS_EXPIRES_IN
@@ -47,7 +52,7 @@ services:
         value: 120s
       - key: HTTP_READ_HEADER_TIMEOUT
         value: 10s
-    # NOTE: `free` sleeps when idle (cold starts + dropped connections).
-    # Use `starter` or above for production.
-    plan: starter
+    # NOTE: `free` sleeps after 15 min idle (cold start ~50s on first request).
+    # Upgrade to `starter` if the site needs always-on availability.
+    plan: free
     region: singapore

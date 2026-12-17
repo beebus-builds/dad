@@ -60,7 +60,7 @@ func (h *Handlers) GetEvent(c *gin.Context) {
 		handleErr(c, err)
 		return
 	}
-	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this event"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(m.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot access this event"); return }
 	response.OK(c, m)
 }
 
@@ -68,7 +68,7 @@ func (h *Handlers) UpdateEvent(c *gin.Context) {
 	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	current, err := h.Events.Get(c.Request.Context(), c.Param("id"))
 	if err != nil { handleErr(c, err); return }
-	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot update this event"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(current.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot update this event"); return }
 	var body struct {
 		usecase.CreateEventInput
 		Status string `json:"status"`
@@ -77,7 +77,7 @@ func (h *Handlers) UpdateEvent(c *gin.Context) {
 		response.Error(c, 422, "VALIDATION", err.Error())
 		return
 	}
-	if body.CreateEventInput.BranchID == "" { body.CreateEventInput.BranchID = current.BranchID }
+	if body.CreateEventInput.BranchID == "" { body.CreateEventInput.BranchID = branchIDOf(current.BranchID) }
 	if !workplaceBranchAllowed(c, body.CreateEventInput.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot move events outside your branch scope"); return }
 	m, err := h.Events.Update(c.Request.Context(), c.Param("id"), body.CreateEventInput, body.Status)
 	if err != nil {
@@ -91,7 +91,7 @@ func (h *Handlers) DeleteEvent(c *gin.Context) {
 	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	current, err := h.Events.Get(c.Request.Context(), c.Param("id"))
 	if err != nil { handleErr(c, err); return }
-	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot delete this event"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(current.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot delete this event"); return }
 	if err := h.Events.Delete(c.Request.Context(), c.Param("id")); err != nil {
 		handleErr(c, err)
 		return
@@ -303,7 +303,7 @@ func (h *Handlers) GetLegal(c *gin.Context) {
 		handleErr(c, err)
 		return
 	}
-	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this legal case"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(m.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot access this legal case"); return }
 	response.OK(c, m)
 }
 
@@ -311,7 +311,7 @@ func (h *Handlers) UpdateLegal(c *gin.Context) {
 	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	current, err := h.LegalCases.Get(c.Request.Context(), c.Param("id"))
 	if err != nil { handleErr(c, err); return }
-	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot update this legal case"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(current.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot update this legal case"); return }
 	var in struct {
 		Status  string `json:"status"`
 		Advisor string `json:"assignedAdvisor"`
@@ -366,7 +366,7 @@ func (h *Handlers) DeleteTraining(c *gin.Context) {
 	if !workplaceScopeValid(c) { response.Error(c, 403, "FORBIDDEN", "Your account has no assigned branch scope"); return }
 	current, err := h.Training.Get(c.Request.Context(), c.Param("id"))
 	if err != nil { handleErr(c, err); return }
-	if !workplaceBranchAllowed(c, current.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot delete this training"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(current.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot delete this training"); return }
 	if err := h.Training.Delete(c.Request.Context(), c.Param("id")); err != nil {
 		handleErr(c, err)
 		return
@@ -381,7 +381,7 @@ func (h *Handlers) GetTraining(c *gin.Context) {
 		handleErr(c, err)
 		return
 	}
-	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this training"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(m.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot access this training"); return }
 	response.OK(c, m)
 }
 
@@ -431,7 +431,7 @@ func (h *Handlers) GetIncident(c *gin.Context) {
 		handleErr(c, err)
 		return
 	}
-	if !workplaceBranchAllowed(c, m.BranchID) { response.Error(c, 403, "FORBIDDEN", "You cannot access this incident"); return }
+	if !workplaceBranchAllowed(c, branchIDOf(m.BranchID)) { response.Error(c, 403, "FORBIDDEN", "You cannot access this incident"); return }
 	response.OK(c, m)
 }
 

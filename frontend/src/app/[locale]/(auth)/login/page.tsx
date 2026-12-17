@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n-navigation";
 import { LoginForm } from "./login-form";
@@ -15,8 +16,8 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
   return (
     <div className="space-y-7">
       <div className="space-y-2 text-center">
-        <div className="bg-primary/10 text-primary mx-auto flex h-12 w-12 items-center justify-center rounded-2xl">
-          <span className="text-lg font-bold">↗</span>
+        <div className="bg-primary/10 text-primary mx-auto flex h-12 w-12 items-center justify-center rounded-xl">
+          <ArrowUpRight className="h-5 w-5" />
         </div>
         <h1 className="text-3xl font-bold tracking-[-0.03em]">{t("title")}</h1>
         <p className="text-muted-foreground text-sm leading-relaxed">{t("subtitle")}</p>

@@ -69,7 +69,10 @@ export function LoginForm() {
         )}
       </div>
       {login.error && (
-        <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-2xl border p-3.5 text-sm">
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-xl border p-3.5 text-sm"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             {login.error instanceof ApiError && login.error.code
@@ -78,7 +81,7 @@ export function LoginForm() {
           </span>
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={login.isPending}>
+      <Button type="submit" className="w-full" disabled={login.isPending} aria-busy={login.isPending}>
         {login.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
         {login.isPending ? t("submitting") : t("submit")}
       </Button>

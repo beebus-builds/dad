@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,14 +12,10 @@ const PasswordInput = forwardRef<
   InputProps & { showPasswordLabel?: string; hidePasswordLabel?: string }
 >(
   (
-    {
-      className,
-      showPasswordLabel = "Show password",
-      hidePasswordLabel = "Hide password",
-      ...props
-    },
+    { className, showPasswordLabel, hidePasswordLabel, ...props },
     ref,
   ) => {
+    const tCommon = useTranslations("common");
     const [visible, setVisible] = useState(false);
 
     return (
@@ -39,7 +36,11 @@ const PasswordInput = forwardRef<
           className="text-muted-foreground hover:text-foreground absolute top-0.5 right-0.5 h-10 w-10"
           onClick={() => setVisible(!visible)}
           tabIndex={-1}
-          aria-label={visible ? hidePasswordLabel : showPasswordLabel}
+          aria-label={
+            visible
+              ? (hidePasswordLabel ?? tCommon("hidePassword"))
+              : (showPasswordLabel ?? tCommon("showPassword"))
+          }
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </Button>

@@ -1,6 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, Loader2, Mail } from "lucide-react";
@@ -79,17 +85,18 @@ export function RegisterForm() {
   if (step === "otp") {
     return (
       <div className="space-y-6">
-        <div className="bg-muted/40 rounded-2xl border p-4 text-center">
+        <div className="bg-muted/40 rounded-xl border p-4 text-center">
           <Mail className="text-primary mx-auto h-8 w-8" />
           <p className="text-muted-foreground mt-2 text-sm">
             {t("otpSubtitle", { email: registeredEmail })}
           </p>
         </div>
-        <div className="flex justify-center gap-2">
+        <div className="flex justify-center gap-2" role="group" aria-label={t("otpTitle")}>
           {otp.map((digit, i) => (
             <Input
               key={i}
               id={`otp-${i}`}
+              aria-label={t("otpDigit", { number: i + 1 })}
               className="h-12 w-12 text-center text-lg"
               maxLength={1}
               value={digit}
@@ -100,7 +107,10 @@ export function RegisterForm() {
           ))}
         </div>
         {verifyMutation.error && (
-          <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-lg border p-3 text-sm">
+          <div
+            role="alert"
+            className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-lg border p-3 text-sm"
+          >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               {verifyMutation.error instanceof ApiError && verifyMutation.error.code
@@ -110,7 +120,10 @@ export function RegisterForm() {
           </div>
         )}
         {verifyMutation.isSuccess && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-green-500/30 bg-green-500/5 p-3 text-sm text-green-600">
+          <div
+            role="status"
+            className="border-success/30 bg-success/5 text-success flex items-start gap-2.5 rounded-lg border p-3 text-sm"
+          >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{t("emailVerified")}</span>
           </div>
@@ -119,6 +132,7 @@ export function RegisterForm() {
           className="w-full"
           onClick={handleVerify}
           disabled={otp.join("").length !== 6 || verifyMutation.isPending}
+          aria-busy={verifyMutation.isPending}
         >
           {verifyMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t("verifyEmail")}
@@ -171,7 +185,10 @@ export function RegisterForm() {
         </Field>
       </div>
       {registerMutation.error && (
-        <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-lg border p-3 text-sm">
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-lg border p-3 text-sm"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             {registerMutation.error instanceof ApiError && registerMutation.error.code
@@ -180,7 +197,12 @@ export function RegisterForm() {
           </span>
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={registerMutation.isPending}
+        aria-busy={registerMutation.isPending}
+      >
         {registerMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
         {registerMutation.isPending ? t("submitting") : t("submit")}
       </Button>
@@ -197,13 +219,24 @@ function Field({
   id: string;
   label: string;
   error?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
+  // Wire the error message to the control for screen readers.
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": error ? `${id}-error` : undefined,
+      })
+    : children;
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      {children}
-      {error && <p className="text-destructive text-sm">{error}</p>}
+      {control}
+      {error && (
+        <p id={`${id}-error`} className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

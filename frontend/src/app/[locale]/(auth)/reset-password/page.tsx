@@ -70,15 +70,40 @@ export default function ResetPasswordPage() {
       <form onSubmit={handleSubmit((d) => mutation.mutate(d.password))} className="space-y-4" noValidate>
         <div className="space-y-2">
           <Label htmlFor="password">{t("newPassword")}</Label>
-          <PasswordInput id="password" autoComplete="new-password" {...register("password")} />
-          {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? "password-error" : undefined}
+            {...register("password")}
+          />
+          {errors.password && (
+            <p id="password-error" className="text-sm text-destructive">
+              {errors.password.message}
+            </p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="confirmPassword">{t("confirmPassword")}</Label>
-          <PasswordInput id="confirmPassword" autoComplete="new-password" {...register("confirmPassword")} />
-          {errors.confirmPassword && <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>}
+          <PasswordInput
+            id="confirmPassword"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.confirmPassword)}
+            aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined}
+            {...register("confirmPassword")}
+          />
+          {errors.confirmPassword && (
+            <p id="confirm-password-error" className="text-sm text-destructive">
+              {errors.confirmPassword.message}
+            </p>
+          )}
         </div>
-        <Button type="submit" className="w-full" disabled={mutation.isPending}>
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={mutation.isPending}
+          aria-busy={mutation.isPending}
+        >
           {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           {mutation.isPending ? t("submitting") : t("submit")}
         </Button>

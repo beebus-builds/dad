@@ -9,6 +9,8 @@ export type FilterBarSelect = {
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
+  /** Accessible name for the select; falls back to the selected option's label. */
+  label?: string;
 };
 
 export function FilterBar({
@@ -33,6 +35,7 @@ export function FilterBar({
             value={search ?? ""}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             className="bg-muted/60 focus-visible:border-primary/40 focus-visible:bg-card h-10 border-transparent pl-10 shadow-none"
           />
         </div>
@@ -42,7 +45,8 @@ export function FilterBar({
           key={s.key}
           value={s.value}
           onChange={(e) => s.onChange(e.target.value)}
-          className="bg-muted/60 text-foreground hover:border-primary/20 focus:border-primary/40 focus:ring-ring h-10 rounded-xl border border-transparent px-3 text-sm transition-colors outline-none focus:ring-2 focus:ring-offset-2"
+          aria-label={s.label ?? s.options.find((o) => o.value === s.value)?.label}
+          className="bg-muted/60 text-foreground hover:border-primary/20 focus:border-primary/40 focus:ring-ring h-10 rounded-lg border border-transparent px-3 text-sm transition-colors outline-none focus:ring-2 focus:ring-offset-2"
         >
           {s.options.map((o) => (
             <option key={o.value} value={o.value}>

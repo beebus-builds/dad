@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -61,15 +62,44 @@ export function DataTable<T>({
 }) {
   if (isLoading) {
     return (
-      <div className="border-border/70 bg-card text-muted-foreground shadow-soft flex items-center justify-center rounded-2xl border py-16">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> {loadingLabel}
+      <div
+        role="status"
+        aria-busy="true"
+        aria-live="polite"
+        className="border-border/70 bg-card shadow-soft overflow-hidden rounded-2xl border"
+      >
+        <span className="sr-only">{loadingLabel}</span>
+        <div className="bg-muted/60 border-border/70 flex h-12 items-center gap-6 border-b px-4">
+          {columns.map((col) => (
+            <Skeleton key={col.key} className="h-3 w-20" />
+          ))}
+        </div>
+        {Array.from({ length: 5 }).map((_, rowIndex) => (
+          <div
+            key={rowIndex}
+            className="border-border/70 flex items-center gap-6 border-b px-4 py-4 last:border-0"
+          >
+            {columns.map((col, colIndex) => (
+              <Skeleton
+                key={col.key}
+                className={cn(
+                  "h-4",
+                  colIndex === 0 ? "w-40" : colIndex % 2 === 0 ? "w-28" : "w-20",
+                )}
+              />
+            ))}
+          </div>
+        ))}
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="border-destructive/30 bg-destructive/5 text-destructive shadow-soft rounded-2xl border p-4 text-sm">
+      <div
+        role="alert"
+        className="border-destructive/30 bg-destructive/5 text-destructive shadow-soft rounded-2xl border p-4 text-sm"
+      >
         {errorMessage}
       </div>
     );

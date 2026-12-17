@@ -8,8 +8,6 @@ import {
   HandHeart,
   MessageSquareWarning,
   Newspaper,
-  Sparkles,
-  TrendingUp,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -66,7 +64,7 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-32 rounded-3xl" />
+        <Skeleton className="h-32 rounded-2xl" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-32 rounded-2xl" />
@@ -117,28 +115,17 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <section className="border-primary/15 from-card via-card to-primary/[0.08] shadow-soft relative overflow-hidden rounded-3xl border bg-gradient-to-br p-6 sm:p-8">
+      <section className="border-primary/15 from-card via-card to-primary/[0.08] shadow-soft relative overflow-hidden rounded-2xl border bg-gradient-to-br p-6 sm:p-8">
         <div className="bg-primary/10 pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full blur-3xl" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Badge variant="success" className="mb-3 gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {t("liveBadge")}
-            </Badge>
-            <h1 className="text-3xl font-bold tracking-[-0.035em] sm:text-4xl">
-              {t("welcome", { name: user?.fullName?.split(" ")[0] ?? t("defaultName") })}
-            </h1>
-            <p className="text-muted-foreground mt-2 text-sm">{t("subtitle")}</p>
-          </div>
-          <div className="bg-background/70 hidden items-center gap-3 rounded-2xl border p-4 sm:flex">
-            <span className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl">
-              <Sparkles className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-muted-foreground text-xs font-semibold">आजको फोकस</p>
-              <p className="mt-0.5 text-sm font-bold">डेटामा स्पष्टता</p>
-            </div>
-          </div>
+        <div className="relative">
+          <Badge variant="success" className="mb-3 gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            {t("liveBadge")}
+          </Badge>
+          <h1 className="text-3xl font-bold tracking-[-0.035em] sm:text-4xl">
+            {t("welcome", { name: user?.fullName?.split(" ")[0] ?? t("defaultName") })}
+          </h1>
+          <p className="text-muted-foreground mt-2 text-sm">{t("subtitle")}</p>
         </div>
       </section>
 
@@ -183,10 +170,7 @@ export default function DashboardPage() {
                 </div>
                 <CardContent className="p-5">
                   <div className="text-2xl font-bold tracking-tight tabular-nums">{s.value}</div>
-                  <p className="text-muted-foreground mt-1.5 flex items-center gap-1 text-xs">
-                    <TrendingUp className="text-success h-3.5 w-3.5" />
-                    {s.sub}
-                  </p>
+                  <p className="text-muted-foreground mt-1.5 text-xs">{s.sub}</p>
                 </CardContent>
               </Card>
             </StaggerItem>

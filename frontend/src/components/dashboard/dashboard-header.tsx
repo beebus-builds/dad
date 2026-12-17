@@ -71,7 +71,7 @@ export function DashboardHeader() {
             id="dashboard-search"
             type="search"
             placeholder={t("searchPlaceholder")}
-            className="bg-muted/70 focus-visible:border-primary/40 focus-visible:bg-card h-11 rounded-xl border-transparent pr-4 pl-11 shadow-none"
+            className="bg-muted/70 focus-visible:border-primary/40 focus-visible:bg-card h-11 rounded-lg border-transparent pr-4 pl-11 shadow-none"
           />
         </div>
       </form>
@@ -81,7 +81,7 @@ export function DashboardHeader() {
           variant="ghost"
           size="icon"
           aria-label={t("notificationsAria")}
-          className="relative rounded-xl"
+          className="relative rounded-lg"
         >
           <Bell className="h-5 w-5" />
           <span className="bg-union-red ring-background absolute top-2 right-2 inline-flex h-2 w-2 rounded-full ring-2" />
@@ -90,7 +90,7 @@ export function DashboardHeader() {
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="flex h-auto items-center gap-2.5 rounded-xl px-1.5 py-1.5 sm:gap-3"
+              className="flex h-auto items-center gap-2.5 rounded-lg px-1.5 py-1.5 sm:gap-3"
               aria-label={t("userMenu")}
             >
               <Avatar className="ring-primary/10 h-9 w-9 ring-2">

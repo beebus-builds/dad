@@ -28,7 +28,7 @@ export default async function AuthLayout({
         </div>
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10">
               <Image
                 src="/image/Logo.jpeg"
                 alt=""
@@ -46,7 +46,7 @@ export default async function AuthLayout({
             <p className="text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance xl:text-4xl">
               {tAuth("quote")}
             </p>
-            <footer className="text-sm text-white/60">{tAuth("quoteAuthor")}</footer>
+            <footer className="text-sm text-white/70">{tAuth("quoteAuthor")}</footer>
           </blockquote>
           <div className="grid grid-cols-3 gap-3 border-t border-white/15 pt-6">
             <Stat label="सदस्यहरू" value="१.२ लाख+" />
@@ -62,7 +62,7 @@ export default async function AuthLayout({
       >
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 inline-flex items-center gap-3 lg:hidden">
-            <span className="bg-card flex h-11 w-11 items-center justify-center rounded-2xl border shadow-sm">
+            <span className="bg-card flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm">
               <Image
                 src="/image/Logo.jpeg"
                 alt=""
@@ -73,7 +73,7 @@ export default async function AuthLayout({
             </span>
             <span className="font-devanagari text-foreground font-bold">{tCommon("appName")}</span>
           </Link>
-          <div className="border-border/70 bg-card/95 shadow-card rounded-3xl border p-6 sm:p-8">
+          <div className="border-border/70 bg-card/95 shadow-card rounded-2xl border p-6 sm:p-8">
             {children}
           </div>
           <p className="text-muted-foreground mt-6 text-center text-xs">
@@ -87,9 +87,9 @@ export default async function AuthLayout({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-4 text-center backdrop-blur">
+    <div className="rounded-xl border border-white/10 bg-white/[0.07] px-3 py-4 text-center backdrop-blur">
       <div className="text-xl font-bold tabular-nums">{value}</div>
-      <div className="mt-1 text-[11px] font-semibold tracking-[0.08em] text-white/55 uppercase">
+      <div className="mt-1 text-[11px] font-semibold tracking-[0.08em] text-white/70 uppercase">
         {label}
       </div>
     </div>

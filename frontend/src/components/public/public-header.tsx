@@ -85,7 +85,7 @@ export function PublicHeader() {
         isScrolled && "shadow-soft",
       )}
     >
-      <div className="bg-foreground text-background hidden lg:block">
+      <div className="bg-foreground text-background border-gold/25 hidden border-b lg:block">
         <div className="container flex h-9 items-center justify-between px-4 text-xs">
           <div className="flex items-center gap-5">
             <DropdownMenu>
@@ -173,7 +173,7 @@ export function PublicHeader() {
           className="group flex shrink-0 items-center gap-3"
           aria-label={tCommon("appName")}
         >
-          <span className="border-border/70 bg-card flex h-12 w-12 items-center justify-center rounded-2xl border shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <span className="border-border/70 bg-card flex h-12 w-12 items-center justify-center rounded-xl border shadow-sm transition-transform duration-200 group-hover:scale-105">
             <Image
               src="/image/Logo.jpeg"
               alt="Shram Jagaran Network Logo"
@@ -312,7 +312,7 @@ export function PublicHeader() {
           <div className="flex min-h-full flex-col">
             <div className="bg-background/95 sticky top-0 z-10 flex items-center justify-between border-b p-4 backdrop-blur-xl">
               <div className="flex items-center gap-3">
-                <span className="bg-card flex h-11 w-11 items-center justify-center rounded-2xl border">
+                <span className="bg-card flex h-11 w-11 items-center justify-center rounded-xl border">
                   <Image
                     src="/image/Logo.jpeg"
                     alt="Shram Jagaran Network Logo"

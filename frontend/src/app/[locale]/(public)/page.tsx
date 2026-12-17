@@ -77,6 +77,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <Testimonials />
       <Services />
+      <LatestNews />
       <Modules />
       <CallToAction />
     </div>
@@ -99,7 +100,7 @@ async function Testimonials() {
           {stories.map((story) => (
             <article
               key={story.name}
-              className="group border-border/70 bg-card shadow-soft hover:shadow-card relative overflow-hidden rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1"
+              className="group border-border/70 bg-card shadow-soft hover:shadow-card relative overflow-hidden rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1"
             >
               <div className="bg-primary/5 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-500 group-hover:scale-125" />
               <div className="bg-primary/10 text-primary relative flex h-10 w-10 items-center justify-center rounded-xl">
@@ -146,7 +147,7 @@ async function Services() {
           <Card key={service.key} className="group card-hover relative overflow-hidden">
             <div className="from-primary via-primary/50 to-union-red absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-0 transition-opacity group-hover:opacity-100" />
             <CardHeader className="p-6 pb-5">
-              <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-12 w-12 items-center justify-center rounded-2xl transition-colors">
+              <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-12 w-12 items-center justify-center rounded-xl transition-colors">
                 <service.icon className="h-5 w-5" />
               </div>
               <CardTitle className="mt-4 text-lg">{t(`${service.key}.title`)}</CardTitle>
@@ -196,7 +197,7 @@ async function Modules() {
             {modules.map((module) => (
               <li
                 key={module}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition-colors hover:border-white/20 hover:bg-white/10"
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4 transition-colors hover:border-white/20 hover:bg-white/10"
               >
                 <span className="bg-primary/20 text-primary-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
                   <Building2 className="h-4 w-4" />
@@ -211,11 +212,120 @@ async function Modules() {
   );
 }
 
+type NewsItem = {
+  id: string;
+  slug: string;
+  title: string;
+  titleNepali?: string | null;
+  excerpt?: string;
+  category?: string;
+  publishedAt?: string | null;
+  createdAt?: string;
+};
+
+function formatNewsDate(iso?: string | null): string {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleDateString("ne-NP", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return "";
+  }
+}
+
+async function LatestNews() {
+  const t = await getTranslations("home.news");
+  let items: NewsItem[] = [];
+  try {
+    // NEXT_PUBLIC_API_URL already includes the /api/v1 prefix.
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/public/news`, {
+      next: { revalidate: 120 },
+    });
+    if (res.ok) {
+      const json = await res.json();
+      items = (json.data ?? []) as NewsItem[];
+    }
+  } catch {
+    // API unreachable — render the empty state instead of breaking the page.
+  }
+  const latest = items.slice(0, 3);
+
+  return (
+    <section className="container py-20 sm:py-24">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <p className="text-primary text-xs font-bold tracking-[0.16em] uppercase">समाचार</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
+            {t("heading")}
+          </h2>
+          <p className="text-muted-foreground mt-4 text-base leading-relaxed">{t("subheading")}</p>
+        </div>
+        <Button variant="ghost" asChild className="text-primary hidden sm:inline-flex">
+          <Link href="/news">
+            {t("viewAll")} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
+
+      {latest.length === 0 ? (
+        <div className="border-border/70 bg-card mt-10 rounded-2xl border border-dashed p-12 text-center">
+          <p className="text-muted-foreground text-sm">{t("empty")}</p>
+          <Button variant="outline" asChild className="mt-5">
+            <Link href="/news">{t("viewAll")}</Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {latest.map((item) => {
+            const date = formatNewsDate(item.publishedAt ?? item.createdAt);
+            return (
+              <Link
+                key={item.id || item.slug}
+                href={`/news/${item.slug}`}
+                className="group border-border/70 bg-card shadow-soft hover:shadow-card hover:border-primary/30 flex flex-col rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  {item.category ? (
+                    <Badge variant="outline" className="border-gold/40 bg-gold/10 text-foreground">
+                      {item.category}
+                    </Badge>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
+                  {date && (
+                    <time className="text-muted-foreground text-xs" dateTime={item.publishedAt ?? item.createdAt}>
+                      {date}
+                    </time>
+                  )}
+                </div>
+                <h3 className="font-devanagari mt-4 text-lg leading-snug font-bold tracking-tight text-balance group-hover:text-primary">
+                  {item.titleNepali || item.title}
+                </h3>
+                {item.excerpt && (
+                  <p className="text-muted-foreground mt-2 line-clamp-2 text-sm leading-relaxed">
+                    {item.excerpt}
+                  </p>
+                )}
+                <span className="text-primary mt-4 inline-flex items-center gap-1 text-xs font-bold">
+                  {t("readMore")} <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 async function CallToAction() {
   const t = await getTranslations("home.cta");
   return (
     <section className="container py-20 sm:py-24">
-      <div className="border-primary/10 from-primary via-primary to-union-red shadow-float relative overflow-hidden rounded-[2rem] border bg-gradient-to-br p-8 text-white sm:p-12 lg:p-14">
+      <div className="border-primary/10 from-primary via-primary to-union-red shadow-float relative overflow-hidden rounded-2xl border bg-gradient-to-br p-8 text-white sm:p-12 lg:p-14">
         <DhakaPattern className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.04]" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
           <div>

@@ -212,7 +212,7 @@ export function DashboardSidebar({ onNavClick }: { onNavClick?: () => void }) {
   const can = useAuthStore((s) => s.can);
 
   return (
-    <aside className="border-background/10 bg-foreground text-background flex h-screen w-full shrink-0 flex-col border-r md:w-72">
+    <aside className="border-gold/20 bg-foreground text-background flex h-screen w-full shrink-0 flex-col border-r md:w-72">
       <div className="border-background/10 flex h-20 items-center border-b px-5">
         <Link href="/dashboard" className="flex items-center gap-3" onClick={onNavClick}>
           <span className="bg-background/10 flex h-10 w-10 items-center justify-center rounded-xl">
@@ -236,7 +236,7 @@ export function DashboardSidebar({ onNavClick }: { onNavClick?: () => void }) {
             if (visibleItems.length === 0) return null;
             return (
               <div key={section.headingKey} className="space-y-1.5">
-                <p className="text-background/35 px-3 text-[10px] font-bold tracking-[0.18em] uppercase">
+                <p className="text-background/50 px-3 text-[10px] font-bold tracking-[0.18em] uppercase">
                   {t(section.headingKey)}
                 </p>
                 {visibleItems.map((item) => {
@@ -275,7 +275,7 @@ export function DashboardSidebar({ onNavClick }: { onNavClick?: () => void }) {
         </nav>
       </ScrollArea>
       <Separator className="bg-background/10" />
-      <div className="text-background/35 px-5 py-4 text-[11px]">
+      <div className="text-background/45 px-5 py-4 text-[11px]">
         v0.1.0 · © {new Date().getFullYear()}
       </div>
     </aside>

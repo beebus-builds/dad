@@ -43,9 +43,9 @@ export function PublicFooter() {
   ];
 
   return (
-    <footer className="bg-foreground text-background">
+    <footer className="bg-foreground text-background border-t border-gold/30">
       <div className="container py-14 sm:py-16">
-        <div className="border-background/10 bg-background/[0.05] mb-12 grid gap-8 rounded-3xl border p-6 sm:p-8 lg:grid-cols-[1.2fr_auto] lg:items-center">
+        <div className="border-background/10 bg-background/[0.05] mb-12 grid gap-8 rounded-2xl border p-6 sm:p-8 lg:grid-cols-[1.2fr_auto] lg:items-center">
           <div>
             <p className="text-background/70 text-sm font-semibold">{tCommon("appName")}</p>
             <h2 className="mt-2 max-w-2xl text-2xl font-bold tracking-tight sm:text-3xl">
@@ -61,7 +61,7 @@ export function PublicFooter() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Link href="/" className="flex items-center gap-3">
-              <span className="bg-background/10 flex h-11 w-11 items-center justify-center rounded-2xl">
+              <span className="bg-background/10 flex h-11 w-11 items-center justify-center rounded-xl">
                 <Image
                   src="/image/Logo.jpeg"
                   alt="Shram Jagaran Network Logo"

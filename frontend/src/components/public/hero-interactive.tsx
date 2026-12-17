@@ -1,4 +1,5 @@
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n-navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,7 @@ function AnimatedCounter({
         {target.toLocaleString()}
         {suffix}
       </div>
-      <div className="mt-1 text-xs font-semibold tracking-[0.08em] text-white/60 uppercase">
+      <div className="text-gold/90 mt-1 text-xs font-semibold tracking-[0.08em] uppercase">
         {label}
       </div>
     </div>
@@ -39,6 +40,7 @@ export function HeroInteractive({
   primaryCta: string;
   secondaryCta: string;
 }) {
+  const tStats = useTranslations("home.stats");
   return (
     <section className="hero-surface relative w-full overflow-hidden text-white">
       <div className="pointer-events-none absolute inset-0 opacity-[0.07]">
@@ -86,24 +88,26 @@ export function HeroInteractive({
 
           <div className="relative lg:col-span-2">
             <div
-              className="absolute -inset-4 rounded-[2rem] border border-white/10"
+              className="absolute -inset-4 rounded-3xl border border-white/10"
               aria-hidden="true"
             />
-            <div className="shadow-float relative grid grid-cols-2 gap-2 rounded-3xl border border-white/15 bg-white/[0.08] p-2 backdrop-blur-xl">
-              <div className="rounded-2xl bg-white/[0.08] p-5 sm:p-6">
-                <AnimatedCounter target={120000} suffix="+" label="सदस्यहरू" />
+            <div className="shadow-float relative grid grid-cols-2 gap-2 rounded-2xl border border-white/15 bg-white/[0.08] p-2 backdrop-blur-xl">
+              <div className="rounded-xl bg-white/[0.08] p-5 sm:p-6">
+                <AnimatedCounter target={120000} suffix="+" label={tStats("members")} />
               </div>
-              <div className="rounded-2xl bg-white/[0.08] p-5 sm:p-6">
-                <AnimatedCounter target={80} suffix="+" label="शाखाहरू" />
+              <div className="rounded-xl bg-white/[0.08] p-5 sm:p-6">
+                <AnimatedCounter target={80} suffix="+" label={tStats("branches")} />
               </div>
-              <div className="rounded-2xl bg-white/[0.08] p-5 sm:p-6">
-                <AnimatedCounter target={77} label="जिल्लाहरू" />
+              <div className="rounded-xl bg-white/[0.08] p-5 sm:p-6">
+                <AnimatedCounter target={77} label={tStats("districts")} />
               </div>
-              <div className="rounded-2xl bg-white/[0.08] p-5 sm:p-6">
-                <AnimatedCounter target={5400} suffix="+" label="कानुनी सहायता" />
+              <div className="rounded-xl bg-white/[0.08] p-5 sm:p-6">
+                <AnimatedCounter target={5400} suffix="+" label={tStats("cases")} />
               </div>
             </div>
-            <div className="bg-foreground/80 shadow-float absolute -right-3 -bottom-4 hidden rounded-2xl border border-white/15 px-4 py-3 backdrop-blur-xl sm:block">
+            {/* Fixed dark chip: the hero surface is always dark, so this
+                deliberately does not use the themed foreground token. */}
+            <div className="shadow-float absolute -right-3 -bottom-4 hidden rounded-xl border border-white/15 bg-black/40 px-4 py-3 backdrop-blur-xl sm:block">
               <div className="flex items-center gap-2 text-xs font-semibold text-white/80">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgb(52_211_153/0.15)]" />
                 नेटवर्क सक्रिय

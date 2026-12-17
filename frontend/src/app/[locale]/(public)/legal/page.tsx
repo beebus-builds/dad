@@ -41,7 +41,7 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             </Card>
           ))}
         </div>
-        <div className="border-primary/15 bg-primary/[0.04] shadow-soft mt-8 rounded-3xl border p-8 text-center sm:p-10">
+        <div className="border-primary/15 bg-primary/[0.04] shadow-soft mt-8 rounded-2xl border p-8 text-center sm:p-10">
           <h2 className="text-2xl font-semibold">{t("call")}</h2>
           <div className="mt-4 flex justify-center gap-3">
             <Button asChild>

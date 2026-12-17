@@ -36,7 +36,7 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
       <div className="relative z-10 container py-12 sm:py-16">
         <article className="mx-auto max-w-3xl space-y-8">
           <PublicPageHeader eyebrow="पृष्ठ" title={page.title} icon={FileText} />
-          <div className="border-border/70 bg-card shadow-soft rounded-3xl border p-6 sm:p-10">
+          <div className="border-border/70 bg-card shadow-soft rounded-2xl border p-6 sm:p-10">
             <div
               className="prose prose-lg dark:prose-invert max-w-none"
               dangerouslySetInnerHTML={{ __html: page.content }}

@@ -39,19 +39,26 @@ Nepali (Devanagari) is the primary language of the product, not a translation.
   Dates follow union convention: Bikram Sambat where the context is traditional
   (membership, receipts), AD where it is legal/administrative.
 
-## 3. Brand: the movement's colors, used with meaning
+## 3. Brand: the institutional palette, used with meaning
 
-The palette tells the union's story — **union-red** (crimson of the Nepal flag,
-the movement) and **govt-blue** (institutions, trust, the state we hold to
-account). These are semantic, not decorative:
+The palette is the union's story — **deep burgundy** (the Nepal flag's crimson,
+the movement), **charcoal** (institutional authority), **warm ivory** (paper,
+approachability), **muted gold** (the premium moment). These are semantic, not
+decorative:
 
 | Token | Meaning | Used for |
 |---|---|---|
-| `primary` / `brand` / `govt-blue` | trust, institution | primary actions, links, focus rings |
-| `union-red` / `secondary` | the movement, urgency | member CTAs (join, donate), alerts, brand moments |
-| `success` | done, verified, paid | confirmations, active status |
-| `warning` | attention, due soon | pending items, expiring memberships |
-| `destructive` | irreversible | delete actions — always behind a confirmation |
+| `primary` / `brand` / `union-red` | the movement, flag crimson | primary actions, links, focus rings, brand moments |
+| `secondary` | charcoal — authority | secondary buttons, dark bands, footer, sidebar |
+| `gold` | the premium moment | membership CTA (the `union` button), stat labels, brand ribbons |
+| `govt-blue` / `info` | institution — the state we hold to account | informational accents, charts, timeline events |
+| `success` | done, verified, paid | confirmations, active status (forest green) |
+| `warning` | attention, due soon | pending items, expiring memberships (bronze amber) |
+| `destructive` | irreversible | delete actions — always behind a confirmation (muted red) |
+
+The page ground is warm ivory, cards are white, borders are warm grey — the
+"paper" feel of an institution, never a stark white void. Gold is an accent,
+never a body-text color on light surfaces (contrast).
 
 Rules:
 
@@ -97,7 +104,8 @@ use it everywhere.
 Button variant semantics (enforced by `buttonVariants`):
 
 - `default` — the primary action on the screen. One per view.
-- `union` — movement CTAs: join, donate, support. Emotional weight.
+- `union` — the muted-gold membership CTA: join, donate, support. The brand's
+  premium moment; use sparingly, one per view.
 - `destructive` — irreversible actions, always with a confirmation step.
 - `outline` / `ghost` / `link` — tertiary and secondary actions.
 - Sizes: `default` h-11 (44px touch target), `sm` h-9 for dense tables,

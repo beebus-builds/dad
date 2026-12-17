@@ -20,7 +20,7 @@ export function PublicPageHeader({
   return (
     <header
       className={cn(
-        "border-border/70 bg-card shadow-soft relative overflow-hidden rounded-3xl border px-6 py-8 sm:px-10 sm:py-10",
+        "border-border/70 bg-card shadow-soft relative overflow-hidden rounded-2xl border px-6 py-8 sm:px-10 sm:py-10",
         className,
       )}
     >
